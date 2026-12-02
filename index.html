@@ -924,8 +924,8 @@
 
       function createDefaultState() {
         return {
-          version: 1,
-          updatedAt: '2026-12-02T12:46:00+07:00',
+          version: 2,
+          updatedAt: '2026-12-02T13:16:00+07:00',
           project: {
             titleTh: 'การศึกษาประสิทธิภาพและการพยากรณ์การผลิตไฟฟ้าของระบบเซลล์แสงอาทิตย์แบบติดตั้งคงที่และแบบหมุนตามดวงอาทิตย์',
             titleEn: 'Performance Study and Power Generation Forecasting of Fixed-Tilt and Solar-Tracking Photovoltaic Systems',
@@ -960,7 +960,7 @@
           phases: [
             { id: 'P0', scope: 'seminar', title: 'Phase 0: พื้นฐานรายวิชา Seminar (สัปดาห์ 1–4)', dateLabel: '4 – 25 พ.ย. 2569', startMonthIdx: 0, spanMonths: 1, color: '#64748b', isCurrent: false, desc: 'ปฐมนิเทศ เข้า MS Teams 69-2 Seminar เรียน Chapter 1 และส่งใบงานช่วงต้นเทอม' },
             { id: 'P1', scope: 'seminar', title: 'Phase 1: ด่านปัจจุบัน — ปิด ECP-P01, หาที่ปรึกษา & ส่ง P01/P02', dateLabel: '2 – 30 ธ.ค. 2569 (W5–W8)', startMonthIdx: 1, spanMonths: 1, color: '#d97706', isCurrent: true, desc: 'แก้จุดตรวจพบใน ECP-P01 หาอาจารย์ที่ปรึกษา ยื่น P01+P02 ให้ อ.ดร.โยธกา และสร้างรหัสข้อเสนอ' },
-            { id: 'P2', scope: 'seminar', title: 'Phase 2: ด่านปัจจุบัน — ทำอุปกรณ์ทดลองต้นแบบ (Prototype Rig)', dateLabel: '2 ธ.ค. 2569 – 5 ม.ค. 2570', startMonthIdx: 1, spanMonths: 1.5, color: '#ea580c', isCurrent: true, desc: 'ต่อวงจร ESP32 แยกส่วน 2 บอร์ด (LDR+Servo/Actuator & INA219+TFT LVGL) ทดสอบ Back-EMF และเก็บคลิปเดโม' },
+            { id: 'P2', scope: 'seminar', title: 'Phase 2: ด่านปัจจุบัน — ประกอบ Prototype & รันโค้ดทดสอบ (เสร็จใน ธ.ค.)', dateLabel: '2 – 30 ธ.ค. 2569 (ก่อนสิ้นเดือนนี้)', startMonthIdx: 1, spanMonths: 1.0, color: '#ea580c', isCurrent: true, desc: 'ประกอบตัว Prototype (แผงทดลอง 2 แผง + ขายึด Servo + ESP32 + จอ TFT LVGL + โมดูลวัดไฟ) ต่อวงจรและรันโค้ดทดสอบให้พร้อมนำเสนอ' },
             { id: 'P3', scope: 'seminar', title: 'Phase 3: ซ้อมนำเสนอ & สอบ Proposal Defense', dateLabel: '6 ม.ค. – 3 ก.พ. 2570 (W9–W13)', startMonthIdx: 2, spanMonths: 1.2, color: '#2563eb', isCurrent: false, desc: 'ส่ง ECP-P03 ซ้อมสอบกับ อ.ที่ปรึกษา [10%] สอบหัวข้อต่อกรรมการ [60%] และจัดทำ P04' },
             { id: 'P4', scope: 'seminar', title: 'Phase 4: จัดทำและส่งเล่มข้อเสนอ บทที่ 1–3', dateLabel: '4 – 28 ก.พ. 2570 (W14–W15)', startMonthIdx: 3, spanMonths: 1, color: '#059669', isCurrent: false, desc: 'เขียนบทที่ 1–3 ฉบับสมบูรณ์ตามมาตรฐาน มทร.อีสาน 2566 ส่งภายใน 28 ก.พ. 70' },
             { id: 'P5', scope: 'senior', title: 'Phase 5: โปรเจคใหญ่ — โครงสร้างจริงกลางแจ้ง & ระบบไฟฟ้า 220V', dateLabel: 'มี.ค. – มิ.ย. 2570', startMonthIdx: 4, spanMonths: 4, color: '#7c3aed', isCurrent: false, desc: 'เชื่อมโครงเหล็กกัลวาไนซ์ + ตลับลูกปืน UCP204 + Linear Actuator 12V + ตู้กันน้ำ + แบต/อินเวอร์เตอร์ 220V' },
@@ -981,13 +981,13 @@
             { id: 'T-008', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'docs', priority: 'urgent', status: 'todo', owner: 'ธีรุตน์', due: '2026-12-28', title: 'ส่งเอกสาร ECP-P01 และ ECP-P02 ให้ อ.ดร.โยธกา ตั้งตระกูล', notes: 'กำหนดส่งในตารางเรียน: 2 – 30 ธ.ค. 2569 (อย่าส่งวันสุดท้าย 30 ธ.ค. เผื่อแก้ไข)', evidence: '' },
             { id: 'T-009', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'docs', priority: 'high', status: 'todo', owner: 'อัคเดช', due: '2026-12-30', title: 'สร้างรหัสแบบข้อเสนอโครงงาน (สัปดาห์ที่ 8)', notes: 'นำรหัสที่ได้มากรอกอัปเดตในเว็บนี้และบนหัวเอกสารชุดต่อไป', evidence: '' },
 
-            // Phase 2 (Current Hardware Prototype)
-            { id: 'T-010', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'doing', owner: 'ไกรศักดิ์', due: '2026-12-10', title: 'รวบรวมและเช็กสภาพอุปกรณ์ทดลองต้นแบบ (Prototype Kit)', notes: 'ESP32 x2, จอ ESP32 TFT LVGL, LDR x2 + ตัวต้านทานแบ่งแรงดัน, Servo ทดลอง (ข้อ 9.4) / Relay + Linear Actuator 12V, INA219/INA226, เซนเซอร์อุณหภูมิ', evidence: '' },
-            { id: 'T-011', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'doing', owner: 'ไกรศักดิ์', due: '2026-12-18', title: 'ต่อวงจรชุดทดลองบอร์ด 1 (Tracking Control): ESP32 + LDR + Servo/Actuator', notes: 'แยกแหล่งจ่ายไฟมอเตอร์ออกจากสายสัญญาณ ESP32 และใส่ไดโอด/ออปโตป้องกันไฟกระชาก', evidence: '' },
-            { id: 'T-012', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'firmware', priority: 'urgent', status: 'todo', owner: 'อัคเดช', due: '2026-12-22', title: 'เขียน Firmware ควบคุมการหมุนตามแสงด้วย ESP32 + LDR', notes: 'ตั้งค่า Threshold ความต่างแสง + Hysteresis กันมอเตอร์ขยับถี่เกินไป และเขียนโหมดตรวจจับกลางคืนเพื่อหมุนกลับจุดเริ่มต้น', evidence: '' },
-            { id: 'T-013', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'firmware', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2026-12-27', title: 'ต่อวงจร & เขียน Firmware บอร์ด 2: อ่านค่า V, I, P (2 แผง) + อุณหภูมิ + แสดงผล LVGL', notes: 'ตั้ง Address I2C ของ INA219/INA226 ให้ต่างกัน (เช่น 0x40 และ 0x41) เพื่ออ่านทั้ง Fixed-Tilt และ Tracker พร้อมกัน', evidence: '' },
-            { id: 'T-014', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'high', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-01-03', title: 'ทดสอบความเสถียรสถาปัตยกรรมแยกส่วน (Decoupled System Stress Test)', notes: 'สั่งขับมอเตอร์ซ้ำๆ พร้อมส่งข้อมูล Wi-Fi เพื่อพิสูจน์ว่าบอร์ดวัดค่าไม่รีเซ็ตและ Wi-Fi ไม่ค้างจาก Back-EMF', evidence: '' },
-            { id: 'T-015', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'high', status: 'todo', owner: 'ไกรศักดิ์', due: '2027-01-05', title: 'Calibrate เซนเซอร์เทียบมัลติมิเตอร์ & ถ่ายวิดีโอสาธิตอุปกรณ์ทดลอง', notes: 'บันทึก Error % ของ V, I และเตรียมคลิปสั้น 1 นาทีสำหรับเปิดโชว์วันซ้อมและวันสอบ Proposal', evidence: '' },
+            // Phase 2 (Current Hardware Prototype - target end of Dec 2026)
+            { id: 'T-010', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'done', owner: 'ไกรศักดิ์', due: '2026-12-02', title: 'เตรียมชิ้นส่วน Prototype บนโต๊ะ (ESP32, จอ TFT LVGL, Pan-Tilt Servo, แผงทดลอง 2 แผง, โมดูลวัดไฟ, 18650)', notes: 'อุปกรณ์หลักครบพร้อมประกอบบนโต๊ะทดลองแล้ว (เหลือประกอบยึดโครง ต่อสายให้ครบ และรันโค้ดทดสอบ)', evidence: '' },
+            { id: 'T-011', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'doing', owner: 'ไกรศักดิ์', due: '2026-12-10', title: 'ประกอบโครงตัว Prototype: ยึดแผงโซลาร์ทดลอง 2 แผงเข้ากรอบและชุด Pan-Tilt Servo', notes: 'จัดวางแผง Fixed-Tilt 1 แผง และแผง Solar Tracker บนขาตั้ง Servo ให้หมุนได้คล่องไม่ติดสายไฟ พร้อมฐานยึดบอร์ดและจอ TFT', evidence: '' },
+            { id: 'T-012', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'doing', owner: 'ไกรศักดิ์', due: '2026-12-14', title: 'ต่อวงจรภาคควบคุม & จ่ายไฟ Prototype (ESP32 + LDR + Servo + แยกไฟเลี้ยง 5V ร่วม GND)', notes: 'ข้อควรระวัง: แยกไฟเลี้ยง Servo จากถ่าน 18650/แหล่งจ่าย 5V ต่างหากแล้วเชื่อม GND ร่วมกับ ESP32 เพื่อกันกระแสกระชากทำให้บอร์ดรีเซ็ต', evidence: '' },
+            { id: 'T-013', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'firmware', priority: 'urgent', status: 'todo', owner: 'ธีรุตน์', due: '2026-12-18', title: 'ต่อวงจรภาคตรวจวัด & จอแสดงผล (ESP32 จอ TFT LVGL + โมดูลวัดไฟ 2 ช่อง I2C)', notes: 'ตั้ง Address I2C ของโมดูลวัดไฟ 2 ตัวให้ต่างกัน (เช่น 0x40 Fixed และ 0x41 Tracker) และต่อเซนเซอร์วัดอุณหภูมิให้เรียบร้อย', evidence: '' },
+            { id: 'T-014', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'firmware', priority: 'urgent', status: 'todo', owner: 'อัคเดช', due: '2026-12-24', title: 'เขียน & รันโค้ดทดสอบ Tracking (ESP32 อ่าน LDR ซ้าย-ขวา + ขับ Servo หมุนตามแสง)', notes: 'จูน Dead-band / Threshold กัน Servo สั่นเมื่อแสงคงที่, ทดสอบส่องไฟฉายซ้าย-ขวา และโหมดคืนตำแหน่งตอนมืด', evidence: '' },
+            { id: 'T-015', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2026-12-29', title: 'รันโค้ดทดสอบจอ TFT LVGL + ทดสอบรันรวมทั้ง Prototype ไม่ค้าง (Decoupled Test) + อัดคลิปเดโม', notes: 'เป้าหมายเสร็จภายใน ธ.ค. 69: โชว์ค่า V, I, P ทั้ง 2 แผงบนจอขณะ Servo หมุนได้เสถียร เทียบค่ากับมัลติมิเตอร์ และอัดคลิปไว้นำเสนอ', evidence: '' },
 
             // Phase 3 (Proposal Defense)
             { id: 'T-016', phaseId: 'P3', scope: 'seminar', isCurrent: false, category: 'exam', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2027-01-06', title: 'ทำสไลด์ Proposal Presentation (รวมภาพวงจร เดโมอุปกรณ์ และแผน ML)', notes: 'เน้นจุดเด่น: ทำไมต้องแยก ESP32 2 ตัว + ทำไมใช้ Linear Actuator + แนวทางเทรน Random Forest', evidence: '' },
@@ -1042,7 +1042,7 @@
           ],
           bom: [
             { id: 'BOM-01', code: '10.1', stage: 'full', name: 'แผงโซลาร์เซลล์ขนาด 20W (ราคาประเมิน 2 แผง)', est: 700, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'ใช้เปรียบเทียบ Fixed-Tilt 1 แผง และ Solar Tracker 1 แผง' },
-            { id: 'BOM-02', code: '10.2', stage: 'proto', name: 'บอร์ด ESP32 พร้อมหน้าจอแสดงผล TFT ในตัว (รองรับ LVGL)', est: 490, actual: 0, status: 'ordered', holder: 'ธีรุตน์', note: 'Node 2: แสดงผลหน้าเครื่องและส่ง Wi-Fi' },
+            { id: 'BOM-02', code: '10.2', stage: 'proto', name: 'บอร์ด ESP32 พร้อมหน้าจอแสดงผล TFT ในตัว (รองรับ LVGL)', est: 490, actual: 0, status: 'received', holder: 'ธีรุตน์', note: 'Node 2: มีจอพร้อมเคสพิมพ์ 3D บนโต๊ะแล้ว รอต่อวงจรและอัปโค้ด LVGL' },
             { id: 'BOM-03', code: '10.3', stage: 'full', name: 'มอเตอร์กระบอกสูบไฟฟ้า (Linear Actuator 12V) พร้อมขายึด', est: 950, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'มี Self-Locking + Limit Switch ในตัว' },
             { id: 'BOM-04', code: '10.4', stage: 'full', name: 'โครงสร้างเหล็กกล่องกัลวาไนซ์ + ตลับลูกปืนตุ๊กตา UCP204 + น็อตยึด', est: 850, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'ประกอบโครงชุดจริงช่วงโปรเจคใหญ่' },
             { id: 'BOM-05', code: '10.5', stage: 'proto', name: 'บอร์ด ESP32 + เซนเซอร์ LDR + รีเลย์โมดูลขับมอเตอร์', est: 320, actual: 0, status: 'received', holder: 'อัคเดช', note: 'Node 1: ใช้ทำชุดทดลองต้นแบบทันที' },
@@ -1051,7 +1051,7 @@
             { id: 'BOM-08', code: '10.8', stage: 'full', name: 'แบตเตอรี่สำรองพลังงาน 12V (7Ah – 12Ah)', est: 550, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'สำรองไฟให้ระบบและโหลด AC' },
             { id: 'BOM-09', code: '10.9', stage: 'full', name: 'อินเวอร์เตอร์แปลงไฟ 12V เป็น 220V AC (150W–300W)', est: 590, actual: 0, status: 'pending', holder: 'อัคเดช', note: 'จ่ายไฟโหลด AC ไม่เกิน 200W ตามขอบเขต 5.3' },
             { id: 'BOM-10', code: '10.10', stage: 'full', name: 'ตู้ควบคุมกันน้ำ + เบรกเกอร์ DC/AC + ขั้วต่อ MC4 และสายไฟ', est: 450, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'สำหรับติดตั้งภาคสนามกลางแจ้ง' },
-            { id: 'BOM-11', code: 'เสริม', stage: 'proto', name: 'ชุดทดลองต้นแบบ: Servo Motor + Breadboard + Jumper + แหล่งจ่าย 5V/12V', est: 0, actual: 0, status: 'received', holder: 'ทั้งกลุ่ม', note: 'ใช้ทำอุปกรณ์ทดลองข้อ 9.4 ก่อนประกอบโครงเหล็กจริง' }
+            { id: 'BOM-11', code: 'เสริม', stage: 'proto', name: 'ชุดทดลอง Prototype: Pan-Tilt Servo + แผงทดลอง 2 แผง + Breadboard + 18650', est: 0, actual: 0, status: 'received', holder: 'ทั้งกลุ่ม', note: 'ชิ้นงานนำเสนอต้นแบบ (ตั้งเป้าประกอบและรันทดสอบภายใน ธ.ค. 69)' }
           ],
           advisorLogs: {} // keyed by instructor email: { contacted: bool, note: '' }
         };
@@ -1221,7 +1221,12 @@
           if (params.view === 'advisor') runtime.viewMode = 'advisor';
           const saved = localStorage.getItem(STORAGE_KEY_BASE);
           if (saved) {
-            try { state = mergeWithDefaults(JSON.parse(saved)); } catch (e) { state = createDefaultState(); }
+            try {
+              const parsed = JSON.parse(saved);
+              const oldVer = parsed.version || 1;
+              state = mergeWithDefaults(parsed);
+              if (oldVer < state.version) saveState();
+            } catch (e) { state = createDefaultState(); }
           }
         }
 
@@ -1230,10 +1235,10 @@
 
       function mergeWithDefaults(loaded) {
         const def = createDefaultState();
-        return {
+        const merged = {
           ...def,
           ...loaded,
-          project: { ...def.project, ...(loaded.project || {}) },
+          project: { ...def.project, ...(loaded.project || {}), members: def.project.members },
           scores: { ...def.scores, ...(loaded.scores || {}) },
           phases: Array.isArray(loaded.phases) && loaded.phases.length ? loaded.phases : def.phases,
           tasks: Array.isArray(loaded.tasks) ? loaded.tasks : def.tasks,
@@ -1242,6 +1247,30 @@
           bom: Array.isArray(loaded.bom) ? loaded.bom : def.bom,
           advisorLogs: loaded.advisorLogs || {}
         };
+        if ((loaded.version || 1) < 2) {
+          merged.version = 2;
+          const defP2 = def.phases.find(p => p.id === 'P2');
+          if (defP2) {
+            merged.phases = merged.phases.map(p => p.id === 'P2' ? defP2 : p);
+          }
+          const protoIds = new Set(['T-010', 'T-011', 'T-012', 'T-013', 'T-014', 'T-015']);
+          merged.tasks = merged.tasks.map(t => {
+            if (!protoIds.has(t.id)) return t;
+            const fresh = def.tasks.find(x => x.id === t.id);
+            if (!fresh) return t;
+            const keepStatus = t.status === 'done' ? 'done' : fresh.status;
+            return { ...fresh, status: keepStatus, evidence: t.evidence || fresh.evidence };
+          });
+          merged.bom = merged.bom.map(b => {
+            if (b.id === 'BOM-02' && b.status === 'ordered') return { ...b, status: 'received' };
+            if (b.id === 'BOM-11') {
+              const freshBom = def.bom.find(x => x.id === 'BOM-11');
+              return freshBom ? { ...freshBom, actual: b.actual } : b;
+            }
+            return b;
+          });
+        }
+        return merged;
       }
 
       // --- Calculations ---
@@ -1492,7 +1521,7 @@
           <div class="notice-bar notice-urgent">
             <div>
               ⚡ <strong>โฟกัสปัจจุบัน (${escapeHtml(formatDateTh(nowIso))}) — Seminar 2/2569:</strong>
-              กำลังทำ <strong>อุปกรณ์ทดลองต้นแบบ</strong> และปิดงาน <strong>ECP-P01 / หาที่ปรึกษา / ECP-P02</strong>
+              กำลัง <strong>ประกอบตัว Prototype &amp; รันโค้ดทดสอบ (เสร็จใน ธ.ค.)</strong> + ปิดงาน <strong>ECP-P01 / หาที่ปรึกษา / ECP-P02</strong>
               (ค้างอยู่ ${urgentOpen} งาน) • เดดไลน์ถัดไป: <strong>${escapeHtml(countdown.next.label)}</strong> (<span style="color:#b91c1c;">${escapeHtml(dayText)}</span>)
             </div>
             <button class="btn btn-sm btn-primary" data-action="jump-current-todos">ดูงานเร่งด่วนตอนนี้ →</button>
