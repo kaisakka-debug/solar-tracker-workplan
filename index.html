@@ -832,6 +832,82 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
+    /* Cloud Sync & Activity / Feedback */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.45);
+      color: #e2e8f0;
+      transition: all 0.15s ease;
+    }
+    .sync-pill:hover { background: rgba(255, 255, 255, 0.18); }
+    .sync-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+    .dot-off { background: #94a3b8; }
+    .dot-connecting { background: #f59e0b; animation: pulseDot 1.2s infinite; }
+    .dot-on { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28); }
+    .dot-err { background: #ef4444; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .actor-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .feed-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+    }
+
+    .feed-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 8px 0;
+    }
+
     /* Advisor Read-Only Mode Adjustments */
     body.view-advisor .edit-only { display: none !important; }
     body.view-team .advisor-only { display: none !important; }
@@ -874,6 +950,13 @@
       'use strict';
 
       const STORAGE_KEY_BASE = 'ecp_solar_workplan_v1';
+      const STORAGE_KEY_CLOUD = 'ecp_solar_cloud_v1';
+      const STORAGE_KEY_ACTOR = 'ecp_solar_actor_v1';
+      const DEFAULT_CLOUD_CONFIG = {
+        dbUrl: '',
+        roomId: 'ecp-solar-2569'
+      };
+      const ACTOR_PRESETS = ['ธีรุตน์', 'ไกรศักดิ์', 'อัคเดช', 'อาจารย์ที่ปรึกษา'];
 
       const INSTRUCTORS = [
         { name: 'อ.ดร.เศวษ หงษ์ประสิทธิ์', teams: 'Saweth Hongprasit' },
@@ -1053,7 +1136,9 @@
             { id: 'BOM-10', code: '10.10', stage: 'full', name: 'ตู้ควบคุมกันน้ำ + เบรกเกอร์ DC/AC + ขั้วต่อ MC4 และสายไฟ', est: 450, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'สำหรับติดตั้งภาคสนามกลางแจ้ง' },
             { id: 'BOM-11', code: 'เสริม', stage: 'proto', name: 'ชุดทดลอง Prototype: Pan-Tilt Servo + แผงทดลอง 2 แผง + Breadboard + 18650', est: 0, actual: 0, status: 'received', holder: 'ทั้งกลุ่ม', note: 'ชิ้นงานนำเสนอต้นแบบ (ตั้งเป้าประกอบและรันทดสอบภายใน ธ.ค. 69)' }
           ],
-          advisorLogs: {} // keyed by instructor email: { contacted: bool, note: '' }
+          advisorLogs: {},
+          activityLogs: [],
+          feedback: []
         };
       }
 
@@ -1131,9 +1216,382 @@
         },
         collapsedPhases: { P0: true },
         auditExpanded: true,
-        modal: null,              // { type: 'task', taskId } | { type: 'share' } | { type: 'project' } | { type: 'bom' }
-        toastTimer: null
+        modal: null,              // { type: 'task', taskId } | { type: 'share' } | { type: 'project' } | { type: 'bom' } | { type: 'cloud' }
+        toastTimer: null,
+        actorName: '',
+        pendingRemoteRender: false,
+        cloud: {
+          enabled: false,
+          dbUrl: DEFAULT_CLOUD_CONFIG.dbUrl,
+          roomId: DEFAULT_CLOUD_CONFIG.roomId,
+          status: 'off',          // off | connecting | on | err
+          error: '',
+          lastSync: null,
+          es: null,
+          remoteObj: null,
+          visitedLogged: false
+        }
       };
+
+      // --- Firebase Realtime Database Sync Engine (Zero-dependency REST + SSE) ---
+      function normalizeFirebaseUrl(raw) {
+        const s = String(raw || '').trim().replace(/\/+$/, '').replace(/\.json$/i, '');
+        if (!s) return '';
+        try {
+          const u = new URL(s);
+          if (u.protocol !== 'https:') return '';
+          if (!u.hostname.endsWith('.firebaseio.com') && !u.hostname.endsWith('.firebasedatabase.app')) return '';
+          return u.origin;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function fbKey(str) {
+        return String(str || '').replace(/[.#$\[\]/]/g, '_');
+      }
+
+      function getActorName() {
+        return runtime.actorName || (runtime.viewMode === 'advisor' ? 'ผู้เข้าชม/อาจารย์' : 'สมาชิกกลุ่ม');
+      }
+
+      function setActorName(name) {
+        const clean = String(name || '').trim();
+        runtime.actorName = clean;
+        try {
+          if (clean) localStorage.setItem(STORAGE_KEY_ACTOR, clean);
+          else localStorage.removeItem(STORAGE_KEY_ACTOR);
+        } catch (e) {}
+      }
+
+      function loadCloudConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_CLOUD);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const cleanUrl = normalizeFirebaseUrl(parsed.dbUrl);
+            if (cleanUrl) {
+              runtime.cloud.dbUrl = cleanUrl;
+              runtime.cloud.roomId = fbKey(parsed.roomId || DEFAULT_CLOUD_CONFIG.roomId) || 'ecp-solar-2569';
+              runtime.cloud.enabled = true;
+              return;
+            }
+          }
+        } catch (e) {}
+        if (DEFAULT_CLOUD_CONFIG.dbUrl) {
+          const defUrl = normalizeFirebaseUrl(DEFAULT_CLOUD_CONFIG.dbUrl);
+          if (defUrl) {
+            runtime.cloud.dbUrl = defUrl;
+            runtime.cloud.roomId = fbKey(DEFAULT_CLOUD_CONFIG.roomId || 'ecp-solar-2569');
+            runtime.cloud.enabled = true;
+          }
+        }
+      }
+
+      function saveCloudConfig(dbUrl, roomId) {
+        const cleanUrl = normalizeFirebaseUrl(dbUrl);
+        const cleanRoom = fbKey((roomId || 'ecp-solar-2569').trim()) || 'ecp-solar-2569';
+        runtime.cloud.dbUrl = cleanUrl;
+        runtime.cloud.roomId = cleanRoom;
+        runtime.cloud.enabled = !!cleanUrl;
+        try {
+          if (cleanUrl) {
+            localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify({ dbUrl: cleanUrl, roomId: cleanRoom }));
+          } else {
+            localStorage.removeItem(STORAGE_KEY_CLOUD);
+          }
+        } catch (e) {}
+      }
+
+      function roomBaseUrl() {
+        return `${runtime.cloud.dbUrl}/rooms/${encodeURIComponent(fbKey(runtime.cloud.roomId))}`;
+      }
+
+      function arrayToIdMap(arr) {
+        const out = {};
+        (arr || []).forEach(item => {
+          if (item && item.id) out[fbKey(item.id)] = item;
+        });
+        return out;
+      }
+
+      function mapToSortedList(val, sortFn) {
+        if (!val) return [];
+        const arr = Array.isArray(val)
+          ? val.filter(Boolean)
+          : Object.keys(val).map(k => val[k]).filter(Boolean);
+        return sortFn ? arr.sort(sortFn) : arr;
+      }
+
+      function numIdOrder(prefix) {
+        const re = new RegExp('^' + prefix + '(\\d+)$');
+        return (a, b) => {
+          const ma = re.exec(a.id || '');
+          const mb = re.exec(b.id || '');
+          if (ma && mb) return parseInt(ma[1], 10) - parseInt(mb[1], 10);
+          if (ma) return -1;
+          if (mb) return 1;
+          return String(a.id || '').localeCompare(String(b.id || ''));
+        };
+      }
+
+      function stateToCloudRoom(st) {
+        return {
+          meta: {
+            version: st.version || 2,
+            updatedAt: new Date().toISOString(),
+            updatedBy: getActorName(),
+            project: st.project,
+            scores: st.scores
+          },
+          phases: arrayToIdMap(st.phases),
+          tasks: arrayToIdMap(st.tasks),
+          bom: arrayToIdMap(st.bom),
+          ecpDocs: arrayToIdMap(st.ecpDocs),
+          hardwareChecks: arrayToIdMap(st.hardwareChecks),
+          advisorLogs: st.advisorLogs || {},
+          activityLogs: arrayToIdMap((st.activityLogs || []).slice(0, 30)),
+          feedback: arrayToIdMap((st.feedback || []).slice(0, 50))
+        };
+      }
+
+      function applyRemoteRoomToState(remote) {
+        if (!remote || typeof remote !== 'object') return;
+        const def = createDefaultState();
+        const meta = remote.meta || {};
+        const docOrder = {};
+        def.ecpDocs.forEach((d, idx) => { docOrder[d.id] = idx; });
+
+        const next = {
+          version: meta.version || def.version,
+          updatedAt: meta.updatedAt || new Date().toISOString(),
+          project: { ...def.project, ...(meta.project || {}), members: def.project.members },
+          scores: { ...def.scores, ...(meta.scores || {}) },
+          phases: remote.phases ? mapToSortedList(remote.phases, numIdOrder('P')) : def.phases,
+          tasks: remote.tasks ? mapToSortedList(remote.tasks, numIdOrder('T-')) : def.tasks,
+          bom: remote.bom ? mapToSortedList(remote.bom, numIdOrder('BOM-')) : def.bom,
+          ecpDocs: remote.ecpDocs ? mapToSortedList(remote.ecpDocs, (a, b) => (docOrder[a.id] ?? 99) - (docOrder[b.id] ?? 99)) : def.ecpDocs,
+          hardwareChecks: remote.hardwareChecks ? mapToSortedList(remote.hardwareChecks, numIdOrder('HW-')) : def.hardwareChecks,
+          advisorLogs: remote.advisorLogs || {},
+          activityLogs: mapToSortedList(remote.activityLogs, (a, b) => String(b.ts || '').localeCompare(String(a.ts || ''))).slice(0, 40),
+          feedback: mapToSortedList(remote.feedback, (a, b) => String(b.ts || '').localeCompare(String(a.ts || ''))).slice(0, 50)
+        };
+        state = mergeWithDefaults(next);
+        runtime.cloud.lastSync = new Date().toISOString();
+        saveState(true);
+        safeRemoteRender();
+      }
+
+      function applyPathOp(root, path, data, isPatch) {
+        const clean = String(path || '/').replace(/^\/+|\/+$/g, '');
+        if (!clean) {
+          if (isPatch && data && typeof data === 'object') {
+            return { ...(root || {}), ...data };
+          }
+          return data || {};
+        }
+        const parts = clean.split('/');
+        const res = root && typeof root === 'object' ? { ...root } : {};
+        let curr = res;
+        for (let i = 0; i < parts.length - 1; i++) {
+          const p = parts[i];
+          curr[p] = curr[p] && typeof curr[p] === 'object' ? { ...curr[p] } : {};
+          curr = curr[p];
+        }
+        const leaf = parts[parts.length - 1];
+        if (isPatch && data && typeof data === 'object') {
+          curr[leaf] = { ...(curr[leaf] && typeof curr[leaf] === 'object' ? curr[leaf] : {}), ...data };
+        } else if (data === null) {
+          delete curr[leaf];
+        } else {
+          curr[leaf] = data;
+        }
+        return res;
+      }
+
+      function safeRemoteRender() {
+        const active = document.activeElement;
+        const isTyping = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && active.type !== 'checkbox';
+        if (runtime.modal || isTyping) {
+          runtime.pendingRemoteRender = true;
+          return;
+        }
+        runtime.pendingRemoteRender = false;
+        render();
+      }
+
+      function stopCloudSync() {
+        if (runtime.cloud.es) {
+          try { runtime.cloud.es.close(); } catch (e) {}
+          runtime.cloud.es = null;
+        }
+      }
+
+      async function seedCloudRoom(overwrite) {
+        if (!runtime.cloud.enabled) return false;
+        const payload = stateToCloudRoom(state);
+        const res = await fetch(`${roomBaseUrl()}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        runtime.cloud.remoteObj = payload;
+        runtime.cloud.lastSync = new Date().toISOString();
+        if (overwrite) showToast('อัปโหลดข้อมูลทั้งหมดขึ้น Firebase แล้ว');
+        return true;
+      }
+
+      async function initCloudSync() {
+        stopCloudSync();
+        if (!runtime.cloud.enabled || !runtime.cloud.dbUrl) {
+          runtime.cloud.status = 'off';
+          runtime.cloud.error = '';
+          render();
+          return;
+        }
+
+        runtime.cloud.status = 'connecting';
+        runtime.cloud.error = '';
+        render();
+
+        try {
+          const res = await fetch(`${roomBaseUrl()}.json`);
+          if (!res.ok) {
+            throw new Error(res.status === 401 || res.status === 403 ? 'Firebase ปฏิเสธสิทธิ์ (ตรวจ Rules ให้ read/write เป็น true)' : `เชื่อมต่อไม่ได้ (HTTP ${res.status})`);
+          }
+          const data = await res.json();
+          if (data === null || !data.tasks) {
+            await seedCloudRoom(false);
+            await cloudLogAction('เริ่มต้นห้องซิงก์บน Firebase', '');
+          } else {
+            runtime.cloud.remoteObj = data;
+            applyRemoteRoomToState(data);
+          }
+
+          if (typeof EventSource !== 'undefined') {
+            const es = new EventSource(`${roomBaseUrl()}.json`);
+            runtime.cloud.es = es;
+            es.addEventListener('put', (ev) => {
+              try {
+                const msg = JSON.parse(ev.data);
+                runtime.cloud.remoteObj = applyPathOp(runtime.cloud.remoteObj, msg.path, msg.data, false);
+                runtime.cloud.status = 'on';
+                runtime.cloud.error = '';
+                applyRemoteRoomToState(runtime.cloud.remoteObj);
+              } catch (err) { console.warn('SSE put parse error', err); }
+            });
+            es.addEventListener('patch', (ev) => {
+              try {
+                const msg = JSON.parse(ev.data);
+                runtime.cloud.remoteObj = applyPathOp(runtime.cloud.remoteObj, msg.path, msg.data, true);
+                runtime.cloud.status = 'on';
+                runtime.cloud.error = '';
+                applyRemoteRoomToState(runtime.cloud.remoteObj);
+              } catch (err) { console.warn('SSE patch parse error', err); }
+            });
+            es.onerror = () => {
+              if (runtime.cloud.enabled) {
+                runtime.cloud.status = 'err';
+                runtime.cloud.error = 'การเชื่อมต่อ Real-time หลุดชั่วคราว (กำลังลองใหม่)';
+                safeRemoteRender();
+              }
+            };
+          }
+
+          runtime.cloud.status = 'on';
+          if (!runtime.cloud.visitedLogged && !sessionStorage.getItem('ecp_visit_logged')) {
+            runtime.cloud.visitedLogged = true;
+            try { sessionStorage.setItem('ecp_visit_logged', '1'); } catch (e) {}
+            cloudLogAction(`เปิดดูบอร์ด (${runtime.viewMode === 'advisor' ? 'มุมมองอาจารย์/เพื่อน' : 'โหมดทีม'})`, '');
+          }
+          render();
+        } catch (err) {
+          runtime.cloud.status = 'err';
+          runtime.cloud.error = err.message || 'ไม่สามารถเชื่อมต่อ Firebase ได้';
+          render();
+        }
+      }
+
+      async function cloudWrite(subPath, method, payload) {
+        if (!runtime.cloud.enabled || !runtime.cloud.dbUrl) return;
+        try {
+          const res = await fetch(`${roomBaseUrl()}/${subPath}.json`, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: method === 'DELETE' ? undefined : JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          runtime.cloud.lastSync = new Date().toISOString();
+          if (runtime.cloud.status === 'err') runtime.cloud.status = 'on';
+        } catch (err) {
+          runtime.cloud.status = 'err';
+          runtime.cloud.error = 'ซิงก์ไม่สำเร็จ: ' + (err.message || 'Network error');
+          console.warn('cloudWrite error', err);
+        }
+      }
+
+      function recordLocalLog(actionText, targetId) {
+        const entry = {
+          id: 'LOG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+          actor: getActorName(),
+          role: runtime.viewMode,
+          actionText: actionText,
+          targetId: targetId || '',
+          ts: new Date().toISOString()
+        };
+        state.activityLogs = [entry, ...(state.activityLogs || [])].slice(0, 40);
+        return entry;
+      }
+
+      async function cloudLogAction(actionText, targetId) {
+        const entry = recordLocalLog(actionText, targetId);
+        saveState(true);
+        if (runtime.cloud.enabled) {
+          await cloudWrite(`activityLogs/${fbKey(entry.id)}`, 'PUT', entry);
+          await cloudWrite('meta', 'PATCH', { updatedAt: entry.ts, updatedBy: entry.actor });
+        }
+      }
+
+      async function submitFeedback(message, authorOverride) {
+        const cleanMsg = String(message || '').trim();
+        if (!cleanMsg) return;
+        const author = String(authorOverride || '').trim() || getActorName();
+        if (authorOverride && authorOverride.trim()) setActorName(author);
+        const item = {
+          id: 'FB-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+          actor: author,
+          role: runtime.viewMode,
+          message: cleanMsg,
+          ts: new Date().toISOString()
+        };
+        state.feedback = [item, ...(state.feedback || [])].slice(0, 50);
+        const logEntry = recordLocalLog(`ส่งข้อความ: "${cleanMsg.slice(0, 45)}${cleanMsg.length > 45 ? '...' : ''}"`, '');
+        saveState(true);
+        render();
+        if (runtime.cloud.enabled) {
+          await cloudWrite(`feedback/${fbKey(item.id)}`, 'PUT', item);
+          await cloudWrite(`activityLogs/${fbKey(logEntry.id)}`, 'PUT', logEntry);
+          showToast('บันทึกข้อความและซิงก์ให้ทุกคนแล้ว');
+        } else {
+          showToast('บันทึกข้อความไว้ในเครื่องนี้แล้ว (ต่อ Firebase เพื่อแชร์ทุกคน)');
+        }
+      }
+
+      async function copyCloudInviteLink(view) {
+        if (!runtime.cloud.enabled || !runtime.cloud.dbUrl) {
+          showToast('กรุณาเชื่อมต่อ Firebase ก่อนสร้างลิงก์ซิงก์');
+          return;
+        }
+        const base = window.location.href.split('#')[0];
+        const link = `${base}#db=${encodeURIComponent(runtime.cloud.dbUrl)}&room=${encodeURIComponent(runtime.cloud.roomId)}&view=${view}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(link);
+          showToast('คัดลอกลิงก์ชวนเชื่อมต่อ Real-time Sync แล้ว');
+        } else {
+          window.prompt('คัดลอกลิงก์ด้านล่าง:', link);
+        }
+      }
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
@@ -1158,8 +1616,8 @@
         runtime.toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
-      function saveState() {
-        state.updatedAt = new Date().toISOString();
+      function saveState(skipTimestamp) {
+        if (!skipTimestamp) state.updatedAt = new Date().toISOString();
         if (runtime.sourceKind === 'urlshare') {
           // Viewing someone else's URL share: keep changes in memory until user clicks Save Locally
           return;
@@ -1186,6 +1644,23 @@
 
       async function boot() {
         const params = parseHashParams();
+        try {
+          const savedActor = localStorage.getItem(STORAGE_KEY_ACTOR);
+          if (savedActor) runtime.actorName = savedActor;
+        } catch (e) {}
+
+        loadCloudConfig();
+        if (params.db) {
+          const cleanDb = normalizeFirebaseUrl(params.db);
+          if (cleanDb) {
+            saveCloudConfig(cleanDb, params.room || DEFAULT_CLOUD_CONFIG.roomId);
+            try {
+              const cleanView = params.view === 'advisor' ? '#view=advisor' : '';
+              window.history.replaceState(null, '', window.location.href.split('#')[0] + cleanView);
+            } catch (err) {}
+          }
+        }
+
         const embeddedEl = document.getElementById('embedded-state');
         let embedded = null;
         if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
@@ -1231,6 +1706,9 @@
         }
 
         render();
+        if (runtime.sourceKind !== 'urlshare' && runtime.cloud.enabled) {
+          initCloudSync();
+        }
       }
 
       function mergeWithDefaults(loaded) {
@@ -1245,7 +1723,9 @@
           ecpDocs: Array.isArray(loaded.ecpDocs) ? loaded.ecpDocs : def.ecpDocs,
           hardwareChecks: Array.isArray(loaded.hardwareChecks) ? loaded.hardwareChecks : def.hardwareChecks,
           bom: Array.isArray(loaded.bom) ? loaded.bom : def.bom,
-          advisorLogs: loaded.advisorLogs || {}
+          advisorLogs: loaded.advisorLogs || {},
+          activityLogs: Array.isArray(loaded.activityLogs) ? loaded.activityLogs : [],
+          feedback: Array.isArray(loaded.feedback) ? loaded.feedback : []
         };
         if ((loaded.version || 1) < 2) {
           merged.version = 2;
@@ -1427,6 +1907,16 @@
 
       function renderTopbar(stats) {
         const p = state.project;
+        const c = runtime.cloud;
+        const syncLabel = c.status === 'on'
+          ? 'Real-time Sync'
+          : c.status === 'connecting'
+            ? 'กำลังเชื่อม...'
+            : c.status === 'err'
+              ? 'Sync มีปัญหา'
+              : 'ต่อ Firebase Sync';
+        const dotClass = c.status === 'on' ? 'dot-on' : c.status === 'connecting' ? 'dot-connecting' : c.status === 'err' ? 'dot-err' : 'dot-off';
+
         return `
           <header class="topbar">
             <div class="topbar-inner">
@@ -1435,7 +1925,7 @@
                   <div class="brand-badges">
                     <span class="pill pill-solar">☀️ Solar Tracker + Random Forest ML</span>
                     <span class="pill pill-course">📚 ${escapeHtml(p.section)}</span>
-                    <span class="pill pill-live">📍 ปัจจุบัน: อุปกรณ์ทดลอง &amp; ECP-P01</span>
+                    <span class="pill pill-live">📍 ปัจจุบัน: Prototype &amp; ECP-P01</span>
                   </div>
                   <h1 class="project-title">${escapeHtml(p.titleTh)}</h1>
                   <p class="project-subtitle">${escapeHtml(p.titleEn)}</p>
@@ -1447,6 +1937,13 @@
                 </div>
 
                 <div class="topbar-actions">
+                  <button class="sync-pill" data-action="open-cloud" title="ตั้งค่า Firebase Realtime Database เพื่อซิงก์ข้อมูลจากเพื่อนและอาจารย์">
+                    <span class="sync-dot ${dotClass}"></span>
+                    <span>☁️ ${escapeHtml(syncLabel)}</span>
+                  </button>
+                  <button class="btn btn-ghost-dark" data-action="pick-actor-prompt" title="เปลี่ยนชื่อผู้ใช้งานปัจจุบัน">
+                    🙋 ${escapeHtml(runtime.actorName || 'เลือกชื่อผู้ใช้')}
+                  </button>
                   <div class="mode-switch" title="สลับมุมมองระหว่างทีมทำงานและอาจารย์">
                     <button class="mode-btn ${runtime.viewMode === 'team' ? 'active' : ''}" data-action="set-mode" data-mode="team">🛠️ ทีมทำงาน</button>
                     <button class="mode-btn ${runtime.viewMode === 'advisor' ? 'active' : ''}" data-action="set-mode" data-mode="advisor">👨‍🏫 มุมมองอาจารย์/เพื่อน</button>
@@ -1494,6 +1991,30 @@
               <div>📦 <strong>กำลังเปิดไฟล์ Snapshot สำหรับแชร์</strong> (ส่งออกเมื่อ ${escapeHtml(formatTimestampTh(runtime.sourceTimestamp))}) — เปิดดูได้ทันทีแบบออฟไลน์</div>
               <div>
                 <button class="btn btn-sm" data-action="open-share">📤 ส่งออก / บันทึกต่อ</button>
+              </div>
+            </div>
+          `);
+        }
+
+        if (runtime.cloud.status === 'err' && runtime.cloud.error) {
+          parts.push(`
+            <div class="notice-bar" style="background:var(--rose-soft); border:1px solid var(--rose-border); color:#991b1b;">
+              <div>🔴 <strong>Firebase Sync แจ้งเตือน:</strong> ${escapeHtml(runtime.cloud.error)}</div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" data-action="retry-cloud">🔄 ลองเชื่อมใหม่</button>
+                <button class="btn btn-sm" data-action="open-cloud">⚙️ ตั้งค่า</button>
+              </div>
+            </div>
+          `);
+        }
+
+        if (!runtime.actorName) {
+          parts.push(`
+            <div class="actor-bar">
+              <div>👋 <strong>คุณกำลังใช้งานในชื่ออะไร?</strong> เลือกชื่อเพื่อบันทึกว่าใครอัปเดตงานหรือฝากข้อความไว้:</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${ACTOR_PRESETS.map(name => `<button class="btn btn-sm" data-action="set-actor-quick" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('')}
+                <button class="btn btn-sm btn-blue" data-action="pick-actor-prompt">✏️ กรอกชื่อเอง</button>
               </div>
             </div>
           `);
@@ -1679,6 +2200,56 @@
                   }).join('')}
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">💬 ข้อความ &amp; ข้อเสนอแนะจากเพื่อน / อาจารย์</h2>
+                  <div class="card-sub">ใช้งานได้ทั้งโหมดทีมและโหมดอ่านอย่างเดียว — ส่งข้อความเก็บไว้ให้ทุกคนดูร่วมกัน</div>
+                </div>
+              </div>
+              <form id="feedback-form" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <input class="input" name="author" style="width:180px;" placeholder="ชื่อผู้ส่ง (เช่น อ.ที่ปรึกษา / ไกรศักดิ์)" value="${escapeHtml(runtime.actorName || '')}" />
+                  <input class="input" name="message" style="flex:1; min-width:200px;" placeholder="พิมพ์คอมเมนต์ ผลตรวจงาน หรือโน้ตอัปเดต..." />
+                  <button type="button" class="btn btn-blue" data-action="submit-feedback">📨 ส่งข้อความ</button>
+                </div>
+              </form>
+              <div class="feed-list">
+                ${(state.feedback && state.feedback.length) ? state.feedback.map(fb => `
+                  <div class="feed-item">
+                    <div class="feed-meta">
+                      <span><strong>${escapeHtml(fb.actor)}</strong> <span class="badge ${fb.role === 'advisor' ? 'b-review' : 'b-seminar'}">${fb.role === 'advisor' ? 'ผู้เข้าชม/อาจารย์' : 'ทีมงาน'}</span></span>
+                      <span>${escapeHtml(formatTimestampTh(fb.ts))}</span>
+                    </div>
+                    <div style="white-space:pre-line;">${escapeHtml(fb.message)}</div>
+                  </div>
+                `).join('') : `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:12.5px;">ยังไม่มีข้อความ — ฝากโน้ตหรือข้อเสนอแนะไว้ด้านบนได้เลย</div>`}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">📡 ประวัติการใช้งาน &amp; การอัปเดตล่าสุด</h2>
+                  <div class="card-sub">${runtime.cloud.status === 'on' ? 'ซิงก์แบบ Real-time ผ่าน Firebase แล้ว' : 'บันทึกในเครื่องนี้ (ต่อ Firebase เพื่อดูความเคลื่อนไหวจากเครื่องอื่น)'}</div>
+                </div>
+                <button class="btn btn-sm" data-action="open-cloud">☁️ ${runtime.cloud.enabled ? 'ตั้งค่า Sync' : 'ต่อ Firebase'}</button>
+              </div>
+              <div class="feed-list">
+                ${(state.activityLogs && state.activityLogs.length) ? state.activityLogs.slice(0, 25).map(log => `
+                  <div class="feed-item">
+                    <div class="feed-meta">
+                      <span><strong>${escapeHtml(log.actor)}</strong> ${log.targetId ? `<code>${escapeHtml(log.targetId)}</code>` : ''}</span>
+                      <span>${escapeHtml(formatTimestampTh(log.ts))}</span>
+                    </div>
+                    <div>${escapeHtml(log.actionText)}</div>
+                  </div>
+                `).join('') : `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:12.5px;">ยังไม่มีประวัติการแก้ไขล่าสุด</div>`}
+              </div>
             </div>
           </div>
 
@@ -2381,6 +2952,63 @@
           `;
         }
 
+        if (m.type === 'cloud') {
+          const c = runtime.cloud;
+          const rulesSnippet = `{\n  "rules": {\n    "rooms": {\n      "$roomId": {\n        ".read": true,\n        ".write": true\n      }\n    }\n  }\n}`;
+          return `
+            <div class="modal-backdrop" data-action="close-modal-backdrop">
+              <div class="modal-box">
+                <div class="modal-head">
+                  <strong>☁️ เชื่อมต่อ Firebase Realtime Database (ซิงก์ข้อมูลทุกคน)</strong>
+                  <button class="btn btn-sm" data-action="close-modal">✕ ปิด</button>
+                </div>
+                <div class="modal-body">
+                  <div class="share-card" style="background:${c.status === 'on' ? '#ecfdf5' : '#eff6ff'}; border-color:${c.status === 'on' ? '#a7f3d0' : '#bfdbfe'};">
+                    <h4>สถานะปัจจุบัน: ${c.status === 'on' ? '🟢 เชื่อมต่อและซิงก์ Real-time อยู่' : c.status === 'err' ? '🔴 เชื่อมต่อมีปัญหา' : '⚪ ยังไม่ได้เชื่อมต่อ Cloud (เก็บเฉพาะในเครื่องนี้)'}</h4>
+                    <p>${c.status === 'on' ? `ห้อง: <code>${escapeHtml(c.roomId)}</code> • ซิงก์ล่าสุด: ${escapeHtml(formatTimestampTh(c.lastSync))}` : (c.error || 'วางลิงก์ Firebase Realtime Database URL ด้านล่างเพื่อให้เพื่อนและอาจารย์เห็นข้อมูลตรงกันแบบเรียลไทม์')}</p>
+                    ${c.enabled ? `
+                      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button class="btn btn-blue btn-sm" data-action="copy-cloud-link" data-view="team">🔗 คัดลอกลิงก์ชวนเพื่อน (ซิงก์อัตโนมัติ)</button>
+                        <button class="btn btn-sm" data-action="copy-cloud-link" data-view="advisor">🔗 คัดลอกลิงก์ให้อาจารย์ (ซิงก์อัตโนมัติ)</button>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <form id="cloud-form" style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="field">
+                      <label>Firebase Realtime Database URL</label>
+                      <input class="input" name="dbUrl" value="${escapeHtml(c.dbUrl || '')}" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" />
+                    </div>
+                    <div class="field">
+                      <label>Room ID (รหัสห้องเฉพาะกลุ่มของคุณ)</label>
+                      <input class="input" name="roomId" value="${escapeHtml(c.roomId || 'ecp-solar-2569')}" placeholder="ecp-solar-2569" />
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                      <button type="button" class="btn btn-primary" data-action="save-cloud-form">🔗 บันทึก &amp; เชื่อมต่อทันที</button>
+                      ${c.enabled ? `<button type="button" class="btn" data-action="pull-cloud">🔄 ดึงล่าสุดจาก Cloud</button>` : ''}
+                      ${c.enabled ? `<button type="button" class="btn" data-action="push-cloud">⬆️ ส่งข้อมูลเครื่องนี้ขึ้น Cloud</button>` : ''}
+                      ${c.enabled ? `<button type="button" class="btn btn-danger" data-action="disconnect-cloud">🔌 ตัดการเชื่อมต่อ</button>` : ''}
+                    </div>
+                  </form>
+
+                  <div class="share-card">
+                    <h4>วิธีสร้าง Firebase Realtime Database ฟรี (ทำครั้งเดียว ~2 นาที)</h4>
+                    <p>1. เข้า <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">console.firebase.google.com</a> ล็อกอิน Google แล้วกด <strong>Create a project</strong><br/>
+                    2. เมนูซ้ายเลือก <strong>Build → Realtime Database → Create Database</strong> (เลือกโซน <code>Singapore (asia-southeast1)</code>)<br/>
+                    3. ที่แท็บ <strong>Rules</strong> ของ Realtime Database ให้วางโค้ดด้านล่างแล้วกด <strong>Publish</strong> (เพื่อให้ใช้งานได้ตลอดโปรเจคไม่หมดอายุใน 30 วัน)<br/>
+                    4. ก๊อปลิงก์ <code>https://...-rtdb...</code> ที่แท็บ <strong>Data</strong> มาวางในช่องด้านบนแล้วกด <strong>บันทึก &amp; เชื่อมต่อทันที</strong></p>
+                    <div class="code-box">${escapeHtml(rulesSnippet)}</div>
+                    <button type="button" class="btn btn-sm" data-action="copy-fb-rules">📋 คัดลอก Rules</button>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn" data-action="close-modal">ปิดหน้าต่าง</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         if (m.type === 'share') {
           const isFileProtocol = window.location.protocol === 'file:';
           return `
@@ -2391,27 +3019,40 @@
                   <button class="btn btn-sm" data-action="close-modal">✕ ปิด</button>
                 </div>
                 <div class="modal-body">
+                  <div class="share-card" style="background:#ecfdf5; border-color:#a7f3d0;">
+                    <h4>⭐ แนะนำ: ซิงก์ Real-time ร่วมกันผ่าน Firebase (เพื่อนแก้แล้วทุกคนเห็นตรงกัน!)</h4>
+                    <p>${runtime.cloud.enabled ? `เชื่อมต่อห้อง <code>${escapeHtml(runtime.cloud.roomId)}</code> อยู่ — ส่งลิงก์ด้านล่างให้เพื่อน/อาจารย์เปิดแล้วซิงก์เข้าห้องเดียวกันทันที` : 'ยังไม่ได้เชื่อม Firebase — กดตั้งค่า 1 ครั้งเพื่อให้ทุกคนอัปเดตและส่งข้อความเข้าฐานข้อมูลเดียวกัน'}</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                      ${runtime.cloud.enabled ? `
+                        <button class="btn btn-primary" data-action="copy-cloud-link" data-view="team">🔗 คัดลอกลิงก์ชวนเพื่อน (ซิงก์ Real-time)</button>
+                        <button class="btn btn-blue" data-action="copy-cloud-link" data-view="advisor">🔗 คัดลอกลิงก์ให้อาจารย์ (ซิงก์ Real-time)</button>
+                      ` : `
+                        <button class="btn btn-primary" data-action="open-cloud">☁️ ตั้งค่าเชื่อมต่อ Firebase (2 นาที)</button>
+                      `}
+                    </div>
+                  </div>
+
                   ${isFileProtocol ? `
                     <div class="notice-bar notice-urgent" style="margin:0;">
-                      <div>💡 ตอนนี้คุณเปิดไฟล์จากเครื่อง (<code>file://</code>) หากต้องการ <strong>โยนเข้า LINE / MS Teams ให้อาจารย์หรือเพื่อนเปิดดูทันที</strong> แนะนำใช้วิธีที่ <strong>1) บันทึกเป็นไฟล์ HTML พร้อมข้อมูลล่าสุด</strong> (เปิดได้เลยไม่ง้อเว็บโฮสต์!) หรืออัปไฟล์ <code>index.html</code> ขึ้น GitHub Pages / Netlify Drop แล้วใช้วิธีที่ 2</div>
+                      <div>💡 ตอนนี้คุณเปิดไฟล์จากเครื่อง (<code>file://</code>) หากต้องการส่งไฟล์เข้าแชทโดยไม่ต้องใช้ลิงก์ออนไลน์ ให้ใช้วิธีที่ <strong>1) บันทึกเป็นไฟล์ HTML พร้อมข้อมูลล่าสุด</strong></div>
                     </div>
                   ` : ''}
 
                   <div class="share-card">
-                    <h4>1) บันทึกเป็นไฟล์ HTML พร้อมข้อมูลล่าสุด (แนะนำสำหรับส่งทางแชท)</h4>
+                    <h4>1) บันทึกเป็นไฟล์ HTML พร้อมข้อมูลล่าสุด (ส่งทางแชทเปิดออฟไลน์ได้)</h4>
                     <p>สร้างไฟล์ <code>.html</code> เดียวที่ฝังเช็คลิสต์ ความคืบหน้า และหมายเหตุล่าสุดไว้ข้างใน เพื่อนหรืออาจารย์ดับเบิลคลิกเปิดดูบนคอมหรือมือถือได้ทันที</p>
                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                      <button class="btn btn-primary" data-action="download-snapshot" data-view="advisor">📥 โหลดไฟล์สำหรับส่งให้อาจารย์ (โหมดอ่านอย่างเดียว)</button>
+                      <button class="btn" data-action="download-snapshot" data-view="advisor">📥 โหลดไฟล์สำหรับส่งให้อาจารย์ (โหมดอ่านอย่างเดียว)</button>
                       <button class="btn" data-action="download-snapshot" data-view="team">📥 โหลดไฟล์สำหรับส่งให้เพื่อน (โหมดแก้ไขต่อได้)</button>
                     </div>
                   </div>
 
                   <div class="share-card">
-                    <h4>2) คัดลอกลิงก์แชร์อัปเดตล่าสุด (URL Hash Link)</h4>
-                    <p>เหมาะเมื่อเปิดเว็บนี้ผ่านลิงก์ออนไลน์ (เช่น GitHub Pages / Netlify / Vercel) โดยข้อมูลทั้งหมดจะแนบไปกับลิงก์โดยไม่ต้องมีฐานข้อมูล</p>
+                    <h4>2) คัดลอกลิงก์แนบข้อมูล ณ เวลานี้ (URL Hash Snapshot)</h4>
+                    <p>ส่งสถานะ ณ ตอนนี้ในรูป URL โดยข้อมูลทั้งหมดถูกบีบอัดแนบไว้ในลิงก์</p>
                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                      <button class="btn btn-blue" data-action="copy-share-link" data-view="advisor">🔗 คัดลอกลิงก์ (มุมมองอาจารย์)</button>
-                      <button class="btn" data-action="copy-share-link" data-view="team">🔗 คัดลอกลิงก์ (ให้เพื่อนทำต่อ)</button>
+                      <button class="btn" data-action="copy-share-link" data-view="advisor">🔗 คัดลอกลิงก์ภาพนิ่ง (มุมมองอาจารย์)</button>
+                      <button class="btn" data-action="copy-share-link" data-view="team">🔗 คัดลอกลิงก์ภาพนิ่ง (ให้เพื่อนทำต่อ)</button>
                     </div>
                   </div>
 
@@ -2521,7 +3162,7 @@
       }
 
       // --- Event Delegation ---
-      document.addEventListener('click', (e) => {
+      document.addEventListener('click', async (e) => {
         const target = e.target.closest('[data-action]');
         if (!target) return;
         const action = target.dataset.action;
@@ -2558,6 +3199,9 @@
         } else if (action === 'reset-filters') {
           runtime.filters = { q: '', scope: 'all', phaseId: 'all', category: 'all', owner: 'all', status: 'all' };
           render();
+        } else if (action === 'open-cloud') {
+          runtime.modal = { type: 'cloud' };
+          render();
         } else if (action === 'open-share') {
           runtime.modal = { type: 'share' };
           render();
@@ -2575,11 +3219,74 @@
           render();
         } else if (action === 'close-modal') {
           runtime.modal = null;
+          runtime.pendingRemoteRender = false;
           render();
         } else if (action === 'close-modal-backdrop') {
           if (e.target === target) {
             runtime.modal = null;
+            runtime.pendingRemoteRender = false;
             render();
+          }
+        } else if (action === 'set-actor-quick') {
+          setActorName(target.dataset.name);
+          render();
+          showToast(`ตั้งชื่อผู้ใช้เป็น "${target.dataset.name}" แล้ว`);
+        } else if (action === 'pick-actor-prompt') {
+          const val = window.prompt('กรอกชื่อของคุณ (เช่น ธีรุตน์, ไกรศักดิ์, อัคเดช, อ.ที่ปรึกษา):', runtime.actorName || '');
+          if (val !== null && val.trim()) {
+            setActorName(val.trim());
+            render();
+            showToast(`ใช้งานในชื่อ "${val.trim()}"`);
+          }
+        } else if (action === 'submit-feedback') {
+          const form = document.getElementById('feedback-form');
+          if (!form) return;
+          const fd = new FormData(form);
+          const author = String(fd.get('author') || '').trim();
+          const msg = String(fd.get('message') || '').trim();
+          if (!msg) { showToast('กรุณาพิมพ์ข้อความก่อนส่ง'); return; }
+          await submitFeedback(msg, author);
+        } else if (action === 'save-cloud-form') {
+          const form = document.getElementById('cloud-form');
+          if (!form) return;
+          const fd = new FormData(form);
+          const rawUrl = String(fd.get('dbUrl') || '').trim();
+          const room = String(fd.get('roomId') || 'ecp-solar-2569').trim();
+          const cleanUrl = normalizeFirebaseUrl(rawUrl);
+          if (!cleanUrl) {
+            showToast('กรุณาใส่ Firebase Realtime Database URL ที่ถูกต้อง (https://...firebasedatabase.app หรือ firebaseio.com)');
+            return;
+          }
+          saveCloudConfig(cleanUrl, room);
+          runtime.modal = null;
+          await initCloudSync();
+          if (runtime.cloud.status === 'on') showToast('เชื่อมต่อ Firebase Real-time Sync สำเร็จ!');
+        } else if (action === 'pull-cloud' || action === 'retry-cloud') {
+          await initCloudSync();
+          if (runtime.cloud.status === 'on') showToast('ดึงข้อมูลล่าสุดจาก Firebase แล้ว');
+        } else if (action === 'push-cloud') {
+          if (!window.confirm('ส่งข้อมูลจากเครื่องนี้ขึ้นทับข้อมูลในห้อง Firebase ปัจจุบันใช่หรือไม่?')) return;
+          try {
+            await seedCloudRoom(true);
+            await cloudLogAction('อัปเดตฐานข้อมูลทั้งหมดจากเครื่องขึ้น Cloud', '');
+            render();
+          } catch (err) {
+            showToast('ส่งข้อมูลไม่สำเร็จ: ' + (err.message || err));
+          }
+        } else if (action === 'disconnect-cloud') {
+          stopCloudSync();
+          saveCloudConfig('', 'ecp-solar-2569');
+          runtime.cloud.status = 'off';
+          runtime.cloud.error = '';
+          runtime.modal = null;
+          render();
+          showToast('ตัดการเชื่อมต่อ Firebase แล้ว');
+        } else if (action === 'copy-cloud-link') {
+          await copyCloudInviteLink(target.dataset.view || 'team');
+        } else if (action === 'copy-fb-rules') {
+          const rulesText = '{\n  "rules": {\n    "rooms": {\n      "$roomId": {\n        ".read": true,\n        ".write": true\n      }\n    }\n  }\n}';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rulesText).then(() => showToast('คัดลอก Firebase Rules แล้ว'));
           }
         } else if (action === 'save-task-form') {
           const form = document.getElementById('task-form');
@@ -2600,7 +3307,8 @@
             notes: String(fd.get('notes') || '').trim(),
             evidence: String(fd.get('evidence') || '').trim()
           };
-          if (fd.get('isNew') === '1') {
+          const isNew = fd.get('isNew') === '1';
+          if (isNew) {
             state.tasks.push(item);
             showToast('เพิ่มงานใหม่แล้ว');
           } else {
@@ -2611,6 +3319,11 @@
           runtime.modal = null;
           saveState();
           render();
+          if (runtime.cloud.enabled) {
+            await cloudWrite(`tasks/${fbKey(item.id)}`, 'PUT', item);
+            await cloudLogAction(isNew ? `เพิ่มงานใหม่ "${item.title}"` : `แก้ไขรายละเอียดงาน "${item.title}"`, item.id);
+            render();
+          }
         } else if (action === 'delete-task') {
           const id = target.dataset.id;
           if (!window.confirm(`ยืนยันลบรายการ ${id} ?`)) return;
@@ -2619,6 +3332,11 @@
           saveState();
           render();
           showToast('ลบรายการแล้ว');
+          if (runtime.cloud.enabled) {
+            await cloudWrite(`tasks/${fbKey(id)}`, 'DELETE');
+            await cloudLogAction(`ลบรายการงาน`, id);
+            render();
+          }
         } else if (action === 'save-project-form') {
           const form = document.getElementById('project-form');
           if (!form) return;
@@ -2633,11 +3351,16 @@
           saveState();
           render();
           showToast('บันทึกข้อมูลโครงงานแล้ว');
+          if (runtime.cloud.enabled) {
+            await cloudWrite('meta/project', 'PUT', state.project);
+            await cloudLogAction('อัปเดตข้อมูลโครงงาน & อาจารย์ที่ปรึกษา', '');
+            render();
+          }
         } else if (action === 'save-bom-form') {
           const form = document.getElementById('bom-form');
           if (!form || !form.reportValidity()) return;
           const fd = new FormData(form);
-          state.bom.push({
+          const item = {
             id: 'BOM-C' + Date.now().toString(36),
             code: 'เพิ่มเติม',
             stage: fd.get('stage'),
@@ -2647,20 +3370,37 @@
             status: 'pending',
             holder: fd.get('holder'),
             note: String(fd.get('note') || '').trim()
-          });
+          };
+          state.bom.push(item);
           runtime.modal = null;
           saveState();
           render();
           showToast('เพิ่มรายการอุปกรณ์แล้ว');
+          if (runtime.cloud.enabled) {
+            await cloudWrite(`bom/${fbKey(item.id)}`, 'PUT', item);
+            await cloudLogAction(`เพิ่มรายการอุปกรณ์ "${item.name}"`, item.id);
+            render();
+          }
         } else if (action === 'delete-bom') {
-          state.bom = state.bom.filter(b => b.id !== target.dataset.id);
+          const bid = target.dataset.id;
+          state.bom = state.bom.filter(b => b.id !== bid);
           saveState();
           render();
+          if (runtime.cloud.enabled) {
+            await cloudWrite(`bom/${fbKey(bid)}`, 'DELETE');
+            await cloudLogAction('ลบรายการอุปกรณ์เสริม', bid);
+            render();
+          }
         } else if (action === 'pick-advisor') {
           state.project.advisorName = target.dataset.name;
           saveState();
           render();
           showToast(`ตั้ง ${target.dataset.name} เป็นอาจารย์ที่ปรึกษาแล้ว`);
+          if (runtime.cloud.enabled) {
+            await cloudWrite('meta/project/advisorName', 'PUT', state.project.advisorName);
+            await cloudLogAction(`เลือกอาจารย์ที่ปรึกษาเป็น ${target.dataset.name}`, '');
+            render();
+          }
         } else if (action === 'copy-text') {
           const text = target.dataset.text;
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2691,10 +3431,15 @@
           runtime.modal = null;
           render();
           showToast('รีเซ็ตข้อมูลกลับค่าเริ่มต้นแล้ว');
+          if (runtime.cloud.enabled) {
+            await seedCloudRoom(true);
+            await cloudLogAction('รีเซ็ตข้อมูลทั้งหมดกลับค่าเริ่มต้น', '');
+            render();
+          }
         }
       });
 
-      document.addEventListener('change', (e) => {
+      document.addEventListener('change', async (e) => {
         const el = e.target;
 
         if (el.dataset.filter) {
@@ -2712,6 +3457,11 @@
             t.status = el.checked ? 'done' : 'todo';
             saveState();
             render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`tasks/${fbKey(t.id)}/status`, 'PUT', t.status);
+              await cloudLogAction(`${t.status === 'done' ? 'ติ๊กเสร็จแล้ว' : 'เปลี่ยนกลับเป็นรอทำ'}: ${t.title}`, t.id);
+              render();
+            }
           }
         } else if (action === 'change-task-status') {
           const t = state.tasks.find(x => x.id === el.dataset.id);
@@ -2719,6 +3469,11 @@
             t.status = el.value;
             saveState();
             render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`tasks/${fbKey(t.id)}/status`, 'PUT', t.status);
+              await cloudLogAction(`เปลี่ยนสถานะเป็น "${(STATUS_META[t.status] || STATUS_META.todo).label}": ${t.title}`, t.id);
+              render();
+            }
           }
         } else if (action === 'change-task-owner') {
           const t = state.tasks.find(x => x.id === el.dataset.id);
@@ -2726,6 +3481,11 @@
             t.owner = el.value;
             saveState();
             render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`tasks/${fbKey(t.id)}/owner`, 'PUT', t.owner);
+              await cloudLogAction(`เปลี่ยนผู้รับผิดชอบเป็น ${t.owner}`, t.id);
+              render();
+            }
           }
         } else if (action === 'toggle-hw') {
           const h = state.hardwareChecks.find(x => x.id === el.dataset.id);
@@ -2733,34 +3493,76 @@
             h.done = el.checked;
             saveState();
             render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`hardwareChecks/${fbKey(h.id)}/done`, 'PUT', h.done);
+              await cloudLogAction(`${h.done ? 'เช็กผ่าน' : 'ยกเลิกเช็ก'}: ${h.text.slice(0, 40)}...`, h.id);
+              render();
+            }
           }
         } else if (action === 'bom-status') {
           const b = state.bom.find(x => x.id === el.dataset.id);
-          if (b) { b.status = el.value; saveState(); render(); }
+          if (b) {
+            b.status = el.value; saveState(); render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`bom/${fbKey(b.id)}/status`, 'PUT', b.status);
+              await cloudLogAction(`อัปเดตสถานะอุปกรณ์ "${b.name}" เป็น ${BOM_STATUS[b.status] || b.status}`, b.id);
+              render();
+            }
+          }
         } else if (action === 'bom-holder') {
           const b = state.bom.find(x => x.id === el.dataset.id);
-          if (b) { b.holder = el.value; saveState(); render(); }
+          if (b) {
+            b.holder = el.value; saveState(); render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`bom/${fbKey(b.id)}/holder`, 'PUT', b.holder);
+              await cloudLogAction(`เปลี่ยนผู้ถืออุปกรณ์ "${b.name}" เป็น ${b.holder}`, b.id);
+              render();
+            }
+          }
         } else if (action === 'bom-actual') {
           const b = state.bom.find(x => x.id === el.dataset.id);
-          if (b) { b.actual = Math.max(0, Number(el.value || 0)); saveState(); render(); }
+          if (b) {
+            b.actual = Math.max(0, Number(el.value || 0)); saveState(); render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`bom/${fbKey(b.id)}/actual`, 'PUT', b.actual);
+              await cloudLogAction(`บันทึกยอดจ่ายจริง "${b.name}" = ${b.actual} บาท`, b.id);
+              render();
+            }
+          }
         } else if (action === 'doc-status') {
           const d = state.ecpDocs.find(x => x.id === el.dataset.id);
-          if (d) { d.status = el.value; saveState(); render(); }
+          if (d) {
+            d.status = el.value; saveState(); render();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`ecpDocs/${fbKey(d.id)}/status`, 'PUT', d.status);
+              await cloudLogAction(`อัปเดตสถานะเอกสาร ${d.code} เป็น ${(STATUS_META[d.status] || STATUS_META.todo).label}`, d.id);
+              render();
+            }
+          }
         } else if (action === 'score-input') {
           const v = el.value === '' ? null : Number(el.value);
           state.scores[el.dataset.key] = v;
           saveState();
           render();
+          if (runtime.cloud.enabled) {
+            await cloudWrite(`meta/scores/${fbKey(el.dataset.key)}`, 'PUT', v);
+            await cloudLogAction(`อัปเดตคะแนนส่วน ${el.dataset.key} = ${v === null ? '-' : v}`, '');
+            render();
+          }
         } else if (action === 'advisor-note') {
           const key = el.dataset.key || el.dataset.email;
           if (key) {
             state.advisorLogs[key] = state.advisorLogs[key] || {};
             state.advisorLogs[key].note = el.value;
             saveState();
+            if (runtime.cloud.enabled) {
+              await cloudWrite(`advisorLogs/${fbKey(key)}/note`, 'PUT', el.value);
+              await cloudLogAction(`บันทึกโน้ตการติดต่ออาจารย์ (${key})`, '');
+            }
           }
         } else if (action === 'import-json' && el.files && el.files[0]) {
           const reader = new FileReader();
-          reader.onload = () => {
+          reader.onload = async () => {
             try {
               const parsed = JSON.parse(String(reader.result));
               state = mergeWithDefaults(parsed);
@@ -2768,11 +3570,26 @@
               saveState();
               render();
               showToast('นำเข้าข้อมูล JSON สำเร็จ');
+              if (runtime.cloud.enabled) {
+                await seedCloudRoom(true);
+                await cloudLogAction('นำเข้าข้อมูลจากไฟล์ JSON ขึ้น Cloud', '');
+                render();
+              }
             } catch (err) {
               showToast('ไฟล์ JSON ไม่ถูกต้อง');
             }
           };
           reader.readAsText(el.files[0]);
+        }
+      });
+
+      document.addEventListener('focusout', () => {
+        if (runtime.pendingRemoteRender && !runtime.modal) {
+          setTimeout(() => {
+            if (runtime.pendingRemoteRender && !runtime.modal) {
+              safeRemoteRender();
+            }
+          }, 80);
         }
       });
 
