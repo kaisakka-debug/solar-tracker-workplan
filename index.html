@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECP Solar Project — Work Plan &amp; To-Do (Seminar ถึง โปรเจคใหญ่)</title>
+  <style id="app-style">
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0f172a;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --accent-border: #fde68a;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: 'Noto Sans Thai', 'Sarabun', 'Sukhumvit Set', 'Segoe UI', Tahoma, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 62%, #334155 100%);
+      color: #f8fafc;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 14px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .brand-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-solar { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .pill-course { background: rgba(59, 130, 246, 0.2); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .pill-live { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+
+    .project-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    .project-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .team-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    .team-strip span strong { color: #fcd34d; font-weight: 600; }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-muted); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: #b45309;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #b45309; }
+
+    .btn-blue {
+      background: var(--blue);
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .btn-blue:hover { background: #1d4ed8; }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+    .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+    .btn-danger { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+    .btn-danger:hover { background: #fee2e2; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 8px 15px;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .nav-tab.active {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .tab-count {
+      background: rgba(15, 23, 42, 0.12);
+      color: inherit;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+    .nav-tab:not(.active) .tab-count { background: rgba(255, 255, 255, 0.16); }
+
+    /* Shared Banner / Source Notice */
+    .notice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .notice-shared {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: #1e40af;
+    }
+
+    .notice-urgent {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notice-advisor {
+      background: var(--violet-soft);
+      border: 1px solid var(--violet-border);
+      color: #5b21b6;
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; }
+    .kpi-value { font-size: 24px; font-weight: 800; line-height: 1.15; font-family: var(--font-mono); }
+    .kpi-meta { font-size: 12px; color: var(--text-muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .fill-emerald { background: linear-gradient(90deg, #10b981, #059669); }
+    .fill-blue { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+    .fill-amber { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .fill-violet { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .b-seminar { background: var(--blue-soft); color: #1d4ed8; border-color: var(--blue-border); }
+    .b-senior { background: var(--violet-soft); color: #6d28d9; border-color: var(--violet-border); }
+    .b-current { background: var(--accent-soft); color: #b45309; border-color: var(--accent-border); }
+    .b-done { background: var(--emerald-soft); color: #047857; border-color: var(--emerald-border); }
+    .b-doing { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .b-review { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .b-todo { background: var(--surface-muted); color: var(--text-secondary); border-color: var(--border-strong); }
+
+    .prio-urgent { background: var(--rose-soft); color: #b91c1c; border-color: var(--rose-border); }
+    .prio-high { background: var(--accent-soft); color: #b45309; border-color: var(--accent-border); }
+    .prio-medium { background: var(--blue-soft); color: #1d4ed8; border-color: var(--blue-border); }
+    .prio-low { background: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
+
+    /* Gantt Timeline */
+    .gantt-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+
+    .gantt-table {
+      min-width: 880px;
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .gantt-table th, .gantt-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+
+    .gantt-table thead th {
+      background: var(--surface-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .gantt-table thead th:first-child {
+      text-align: left;
+      width: 290px;
+      min-width: 260px;
+    }
+
+    .gantt-phase-cell {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .gantt-phase-cell:hover { background: #f8fafc; }
+
+    .gantt-track-cell {
+      position: relative;
+      height: 44px;
+      padding: 0 !important;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent,
+        transparent calc(100% / 16 - 1px),
+        #e2e8f0 calc(100% / 16 - 1px),
+        #e2e8f0 calc(100% / 16)
+      );
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 9px;
+      height: 26px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      padding: 0 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .gantt-bar:hover { transform: scaleY(1.06); z-index: 3; }
+
+    .gantt-bar-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    .gantt-today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--rose);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .gantt-today-tag {
+      position: absolute;
+      top: -1px;
+      transform: translateX(-50%);
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    /* Phase Accordion / List */
+    .phase-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .phase-card.is-current {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), var(--shadow-sm);
+    }
+
+    .phase-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .phase-card.collapsed .phase-head { border-bottom: none; }
+    .phase-card.collapsed .phase-body { display: none; }
+
+    .phase-title-group { display: flex; flex-direction: column; gap: 3px; }
+    .phase-title { font-weight: 700; font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .phase-desc { font-size: 12.5px; color: var(--text-muted); }
+
+    .phase-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 190px;
+      justify-content: flex-end;
+    }
+
+    /* To-Do Items */
+    .todo-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+    }
+    .todo-row:last-child { border-bottom: none; }
+    .todo-row:hover { background: #fafbfd; }
+    .todo-row.is-done { background: #f8fafc; opacity: 0.84; }
+
+    .todo-check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .todo-main { min-width: 0; }
+    .todo-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .todo-row.is-done .todo-title-text { text-decoration: line-through; color: var(--text-muted); }
+
+    .todo-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .todo-notes {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: pre-line;
+    }
+
+    .todo-meta {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .todo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .inline-select {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .input, .select, .textarea {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--blue);
+    }
+
+    /* Kanban */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(240px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .kanban-col {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kanban-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 4px 8px;
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    .kanban-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.data-table th, table.data-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.data-table th {
+      background: var(--surface-muted);
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Architecture / Hardware Cards */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .arch-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+    .check-item:last-child { border-bottom: none; }
+
+    /* ECP-P01 Audit list */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .audit-item {
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 660px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-soft);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
+
+    .share-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-soft);
+    }
+    .share-card h4 { margin: 0 0 6px; font-size: 14px; }
+    .share-card p { margin: 0 0 10px; font-size: 12.5px; color: var(--text-secondary); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Advisor Read-Only Mode Adjustments */
+    body.view-advisor .edit-only { display: none !important; }
+    body.view-team .advisor-only { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+      .arch-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .field-grid { grid-template-columns: 1fr; }
+      .todo-row { grid-template-columns: auto 1fr; }
+      .todo-controls { grid-column: 1 / -1; justify-content: flex-start; padding-left: 32px; }
+      .project-title { font-size: 17px; }
+    }
+
+    /* Print / Export PDF Styles */
+    @media print {
+      body { background: #ffffff; font-size: 11.5px; }
+      .topbar { background: #ffffff !important; color: #000000 !important; border-bottom: 2px solid #000; box-shadow: none; }
+      .project-title { color: #000000 !important; font-size: 16px; }
+      .project-subtitle, .team-strip, .team-strip span strong { color: #1e293b !important; }
+      .pill { border: 1px solid #64748b !important; color: #0f172a !important; background: #f8fafc !important; }
+      .topbar-actions, .nav-tabs, .filter-bar, .edit-only, .btn, .no-print, .modal-backdrop, .toast { display: none !important; }
+      .container { padding: 8px 0; max-width: 100%; }
+      .card, .phase-card, .kpi-card { box-shadow: none !important; break-inside: avoid; border-color: #cbd5e1; }
+      .phase-card.collapsed .phase-body { display: block !important; }
+    }
+  </style>
+</head>
+<body class="view-team">
+  <div id="app"></div>
+
+  <script id="embedded-state" type="application/json">null</script>
+  <script id="app-script">
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_BASE = 'ecp_solar_workplan_v1';
+
+      const INSTRUCTORS = [
+        { name: 'อ.ดร.เศวษ หงษ์ประสิทธิ์', teams: 'Saweth Hongprasit' },
+        { name: 'อ.ประสาน เอื้อทาน', teams: 'Prasan Ueatan' },
+        { name: 'อ.ดร.เฉลิมวุฒิ น้อยอุ่นแสน', teams: 'Chaluemwut Noyunsan' },
+        { name: 'อ.ดร.ปิยะนุช ตั้งกิตติพล', teams: 'Piyanuch Tangkittipon' },
+        { name: 'อ.จักรกริช ปานเรือนแสน', teams: 'Chakkrich Panrueansan' },
+        { name: 'ผศ.ดร.จักรพนธ์ อบมา', teams: 'Jagraphon Obma' },
+        { name: 'อ.ดร.โยธกา ตั้งตระกูล', teams: 'Yotaka Tungtragul', role: 'ผู้ประสานงานรายวิชา / ผู้รับส่ง P01-P03' },
+        { name: 'ผศ.ดร.อติราช สุขสวัสดิ์', teams: 'Atirarj Suksawad' },
+        { name: 'อ.ดร.ประภาส ผ่องสนาม', teams: 'Prapas Phongsanam' },
+        { name: 'อ.อรินธร เจษฎาเมธาขจร', teams: 'Arintorn Jesadamethakajorn', role: 'ผู้ประสานงานรายวิชา' },
+        { name: 'อ.ดร.ชัย วันคัน', teams: 'Chai Wankan' },
+        { name: 'อ.ดร.ธีรศักดิ์ เพียงพรานทอง', teams: 'Thirasak Phiangpranthong' },
+        { name: 'อ.นรวิชญ์ คำสิงห์', teams: 'Noravit Kamsing' }
+      ];
+
+      const CATEGORIES = {
+        docs: { label: 'เอกสาร ECP & รูปเล่ม', color: '#2563eb' },
+        hardware: { label: 'อุปกรณ์ทดลอง & Hardware', color: '#d97706' },
+        firmware: { label: 'Firmware & LVGL', color: '#0891b2' },
+        webml: { label: 'Web Dashboard & ML', color: '#7c3aed' },
+        exam: { label: 'ใบงาน / ซ้อม / สอบ', color: '#059669' }
+      };
+
+      const STATUS_META = {
+        todo: { label: 'รอทำ', badge: 'b-todo' },
+        doing: { label: 'กำลังทำ', badge: 'b-doing' },
+        review: { label: 'รอตรวจ / อาจารย์', badge: 'b-review' },
+        done: { label: 'เสร็จแล้ว', badge: 'b-done' }
+      };
+
+      const PRIO_META = {
+        urgent: { label: 'ด่วนมาก', badge: 'prio-urgent' },
+        high: { label: 'สูง', badge: 'prio-high' },
+        medium: { label: 'ปกติ', badge: 'prio-medium' },
+        low: { label: 'ต่ำ', badge: 'prio-low' }
+      };
+
+      const MEMBERS = ['ธีรุตน์', 'ไกรศักดิ์', 'อัคเดช', 'ทั้งกลุ่ม', 'รออาจารย์'];
+
+      const BOM_STATUS = {
+        pending: 'ยังไม่จัดหา',
+        ordered: 'สั่งซื้อแล้ว',
+        received: 'ได้รับของแล้ว',
+        tested: 'ทดสอบผ่านแล้ว'
+      };
+
+      function createDefaultState() {
+        return {
+          version: 1,
+          updatedAt: '2026-12-02T12:46:00+07:00',
+          project: {
+            titleTh: 'การศึกษาประสิทธิภาพและการพยากรณ์การผลิตไฟฟ้าของระบบเซลล์แสงอาทิตย์แบบติดตั้งคงที่และแบบหมุนตามดวงอาทิตย์',
+            titleEn: 'Performance Study and Power Generation Forecasting of Fixed-Tilt and Solar-Tracking Photovoltaic Systems',
+            course: '31-407-101-401 Computer Engineering Project Seminar (2/2569) -> Senior Project',
+            section: 'ECP3N (พุธ 09:00-12:00 ห้อง 18A-403)',
+            teamsInfo: 'MS Teams: 69-2 Seminar (Code: fnait2p) | ห้องพักอาจารย์: อาคาร 3 ชั้น 3 ห้อง 331L',
+            proposalCode: 'รอสร้างรหัส (30 ธ.ค. 69)',
+            advisorName: 'ยังไม่ยืนยัน (กำลังติดต่อ)',
+            advisorTopicNote: '1) ขออนุมัติเป็นที่ปรึกษาและลงนาม P01/P02\n2) ยืนยันขอบเขตต้นแบบชุดทดลองสำหรับโชว์วันสอบ Proposal vs ระบบจริง\n3) ยืนยันสเปกแผง 20W จำนวน 2 แผง (Fixed vs Tracker)',
+            nextMeeting: 'รอนัดหมายสัปดาห์ที่ 6 (ภายใน 9-16 ธ.ค. 69)',
+            members: [
+              { name: 'นายธีรุตน์ เมืองซ้าย', short: 'ธีรุตน์', role: 'IoT Measurement / LVGL / Cloud & ML' },
+              { name: 'นายไกรศักดิ์ กาบกลอน', short: 'ไกรศักดิ์', role: 'Hardware / Mechanical / Linear Actuator & Power' },
+              { name: 'นายอัคเดช แจ้งพรมมา', short: 'อัคเดช', role: 'Tracking Firmware / Web Dashboard / เอกสาร' }
+            ]
+          },
+          scores: {
+            w3: null,   // max 20
+            w4: null,   // max 10
+            rehearsal: null, // max 10
+            proposal: null   // max 60
+          },
+          ecpDocs: [
+            { id: 'DOC-P01', code: 'ECP-P01', title: 'แบบร่างโครงงานวิศวกรรมคอมพิวเตอร์ (REV.04)', window: '2 – 30 ธ.ค. 2569', submitTo: 'อ.ดร.โยธกา ตั้งตระกูล', status: 'doing', note: 'กำลังตรวจแก้จุดคลาดเคลื่อน (ปี พ.ศ. 2568->2569, Flowchart ESP32, ข้อ 10.6) และรอลายเซ็น' },
+            { id: 'DOC-P02', code: 'ECP-P02', title: 'เอกสารประกอบยื่นหัวข้อ/แต่งตั้งที่ปรึกษา', window: '2 – 30 ธ.ค. 2569', submitTo: 'อ.ดร.โยธกา ตั้งตระกูล', status: 'todo', note: 'ส่งพร้อม ECP-P01 หลังได้ อ.ที่ปรึกษาตอบรับ' },
+            { id: 'DOC-CODE', code: 'รหัสข้อเสนอ', title: 'สร้างรหัสแบบข้อเสนอโครงงาน (สัปดาห์ 8)', window: '30 ธ.ค. 2569', submitTo: 'ระบบรายวิชา / อ.ผู้ประสานงาน', status: 'todo', note: 'ดำเนินการในสัปดาห์ที่ 8' },
+            { id: 'DOC-P03', code: 'ECP-P03', title: 'แบบขอซ้อม/ขึ้นสอบข้อเสนอโครงงาน', window: '6 – 13 ม.ค. 2570', submitTo: 'อ.ดร.โยธกา ตั้งตระกูล', status: 'todo', note: 'ส่งช่วงเดียวกับซ้อมนำเสนอกับ อ.ที่ปรึกษา (10 คะแนน)' },
+            { id: 'DOC-P04', code: 'ECP-P04', title: 'เอกสารผลสอบ / แก้ไขหลัง Proposal Defense', window: '20 ม.ค. – 3 ก.พ. 2570', submitTo: 'อ.ที่ปรึกษา & ผู้ประสานงาน', status: 'todo', note: 'รวมการแจ้งเปลี่ยนชื่อโครงงาน (ถ้ามี) ภายใน 3 ก.พ. 70' },
+            { id: 'DOC-CH13', code: 'เล่มบทที่ 1–3', title: 'เล่มข้อเสนอโครงงาน บทที่ 1–3 ฉบับสมบูรณ์', window: 'ภายใน 28 ก.พ. 2570', submitTo: 'อ.ที่ปรึกษา & กรรมการสอบ', status: 'todo', note: 'จัดรูปเล่มตามคู่มือ มทร.อีสาน 2566 (TH SarabunPSK 16pt)' },
+            { id: 'DOC-THESIS', code: 'ปริญญานิพนธ์ 5 บท', title: 'เล่มปริญญานิพนธ์ฉบับสมบูรณ์ (บทที่ 1–5 + ภาคผนวก)', window: 'ธ.ค. 2570 – ก.พ. 2571', submitTo: 'อ.ที่ปรึกษา & คณะกรรมการสอบจบ', status: 'todo', note: 'เพิ่มบทที่ 4 ผลการดำเนินงาน, บทที่ 5 สรุปผล, บรรณานุกรม APA 7th' }
+          ],
+          phases: [
+            { id: 'P0', scope: 'seminar', title: 'Phase 0: พื้นฐานรายวิชา Seminar (สัปดาห์ 1–4)', dateLabel: '4 – 25 พ.ย. 2569', startMonthIdx: 0, spanMonths: 1, color: '#64748b', isCurrent: false, desc: 'ปฐมนิเทศ เข้า MS Teams 69-2 Seminar เรียน Chapter 1 และส่งใบงานช่วงต้นเทอม' },
+            { id: 'P1', scope: 'seminar', title: 'Phase 1: ด่านปัจจุบัน — ปิด ECP-P01, หาที่ปรึกษา & ส่ง P01/P02', dateLabel: '2 – 30 ธ.ค. 2569 (W5–W8)', startMonthIdx: 1, spanMonths: 1, color: '#d97706', isCurrent: true, desc: 'แก้จุดตรวจพบใน ECP-P01 หาอาจารย์ที่ปรึกษา ยื่น P01+P02 ให้ อ.ดร.โยธกา และสร้างรหัสข้อเสนอ' },
+            { id: 'P2', scope: 'seminar', title: 'Phase 2: ด่านปัจจุบัน — ทำอุปกรณ์ทดลองต้นแบบ (Prototype Rig)', dateLabel: '2 ธ.ค. 2569 – 5 ม.ค. 2570', startMonthIdx: 1, spanMonths: 1.5, color: '#ea580c', isCurrent: true, desc: 'ต่อวงจร ESP32 แยกส่วน 2 บอร์ด (LDR+Servo/Actuator & INA219+TFT LVGL) ทดสอบ Back-EMF และเก็บคลิปเดโม' },
+            { id: 'P3', scope: 'seminar', title: 'Phase 3: ซ้อมนำเสนอ & สอบ Proposal Defense', dateLabel: '6 ม.ค. – 3 ก.พ. 2570 (W9–W13)', startMonthIdx: 2, spanMonths: 1.2, color: '#2563eb', isCurrent: false, desc: 'ส่ง ECP-P03 ซ้อมสอบกับ อ.ที่ปรึกษา [10%] สอบหัวข้อต่อกรรมการ [60%] และจัดทำ P04' },
+            { id: 'P4', scope: 'seminar', title: 'Phase 4: จัดทำและส่งเล่มข้อเสนอ บทที่ 1–3', dateLabel: '4 – 28 ก.พ. 2570 (W14–W15)', startMonthIdx: 3, spanMonths: 1, color: '#059669', isCurrent: false, desc: 'เขียนบทที่ 1–3 ฉบับสมบูรณ์ตามมาตรฐาน มทร.อีสาน 2566 ส่งภายใน 28 ก.พ. 70' },
+            { id: 'P5', scope: 'senior', title: 'Phase 5: โปรเจคใหญ่ — โครงสร้างจริงกลางแจ้ง & ระบบไฟฟ้า 220V', dateLabel: 'มี.ค. – มิ.ย. 2570', startMonthIdx: 4, spanMonths: 4, color: '#7c3aed', isCurrent: false, desc: 'เชื่อมโครงเหล็กกัลวาไนซ์ + ตลับลูกปืน UCP204 + Linear Actuator 12V + ตู้กันน้ำ + แบต/อินเวอร์เตอร์ 220V' },
+            { id: 'P6', scope: 'senior', title: 'Phase 6: โปรเจคใหญ่ — Cloud Telemetry, Web Dashboard & ML', dateLabel: 'ก.ค. – ก.ย. 2570', startMonthIdx: 8, spanMonths: 3, color: '#6d28d9', isCurrent: false, desc: 'เก็บข้อมูลกลางแจ้ง 08:00-17:00 น. เทรน Random Forest Regression พยากรณ์ไฟฟ้า และทำ Web Dashboard' },
+            { id: 'P7', scope: 'senior', title: 'Phase 7: โปรเจคใหญ่ — สรุปผล เล่ม 5 บท & สอบจบปริญญานิพนธ์', dateLabel: 'ต.ค. 2570 – ก.พ. 2571', startMonthIdx: 11, spanMonths: 5, color: '#0f766e', isCurrent: false, desc: 'วิเคราะห์ Energy Yield (%) เขียนบทที่ 4–5 + ภาคผนวก สอบป้องกันปริญญานิพนธ์ และส่งเล่มจบ' }
+          ],
+          tasks: [
+            // Phase 0
+            { id: 'T-001', phaseId: 'P0', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'medium', status: 'done', owner: 'ทั้งกลุ่ม', due: '2026-11-04', title: 'เข้า MS Teams 69-2 Seminar (fnait2p) และปฐมนิเทศรายวิชา', notes: 'เรียนวันพุธ 09:00-12:00 ห้อง 18A-403', evidence: '' },
+            { id: 'T-002', phaseId: 'P0', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'medium', status: 'done', owner: 'ทั้งกลุ่ม', due: '2026-11-18', title: 'สรุปแนวคิดเทคโนโลยีสายงานและหัวข้อ Solar Tracking + ML', notes: 'กำหนดเป็น Decoupled ESP32 + Random Forest Regression', evidence: '' },
+            { id: 'T-003', phaseId: 'P0', scope: 'seminar', isCurrent: false, category: 'exam', priority: 'high', status: 'done', owner: 'ทั้งกลุ่ม', due: '2026-11-25', title: 'ทำใบงานสัปดาห์ที่ 3–4 (20 คะแนน): ปัญหา วัตถุประสงค์ ขอบเขต', notes: 'ตั้งชื่อไทย-อังกฤษและโครงสร้าง ECP-P01 เรียบร้อย', evidence: '' },
+
+            // Phase 1 (Current Urgent)
+            { id: 'T-004', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'exam', priority: 'urgent', status: 'doing', owner: 'ทั้งกลุ่ม', due: '2026-12-02', title: 'ส่งใบงานสัปดาห์ที่ 5 (10 คะแนน): ทบทวนวรรณกรรมและแหล่งข้อมูล', notes: 'อ้างอิงเอกสารทบทวนวรรณกรรม 4 เรื่องใน ECP-P01 ข้อ 11 (Duffie, Cutura, Ghosh, Zhang)', evidence: '' },
+            { id: 'T-005', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'docs', priority: 'urgent', status: 'doing', owner: 'ธีรุตน์', due: '2026-12-09', title: 'แก้จุดตรวจพบใน ECP-P01 REV.04 ให้ครบก่อนส่งอาจารย์', notes: '1) แก้ปี พ.ศ. ตาราง Gantt หน้า 4 จาก 2568/2569 เป็น 2569/2570\n2) แก้ Flowchart หน้า 6 จาก "Arduino" เป็น "ESP32"\n3) แก้คำพิมพ์ตกข้อ 10.6 "ซนเซอร์" -> "เซนเซอร์" และวรรคตอนข้อ 11.2-11.3\n4) ระบุกำลังแผงข้อ 5.1 vs 10.1 ให้ชัด (แผงละ 20W 2 แผง)\n5) ใส่วันที่หน้า 1 + เซ็นชื่อผู้เสนอครบ 3 คน', evidence: '' },
+            { id: 'T-006', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'docs', priority: 'urgent', status: 'doing', owner: 'ทั้งกลุ่ม', due: '2026-12-16', title: 'ติดต่อทาบทามและยืนยันอาจารย์ที่ปรึกษาโครงงาน', notes: 'กติกา: ที่ปรึกษา 1 ท่านรับได้ไม่เกิน 2 กลุ่ม (อย่างน้อย 1 กลุ่ม) — ดูรายชื่อ 13 ท่านในแท็บอาจารย์', evidence: '' },
+            { id: 'T-007', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'docs', priority: 'urgent', status: 'todo', owner: 'ไกรศักดิ์', due: '2026-12-23', title: 'จัดทำเอกสาร ECP-P02 และนำ P01 + P02 ให้อาจารย์ที่ปรึกษาลงนาม', notes: 'ระวังช่วงสอบกลางภาค 19–26 ธ.ค. 69 ควรนัดอาจารย์ก่อนสัปดาห์สอบ', evidence: '' },
+            { id: 'T-008', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'docs', priority: 'urgent', status: 'todo', owner: 'ธีรุตน์', due: '2026-12-28', title: 'ส่งเอกสาร ECP-P01 และ ECP-P02 ให้ อ.ดร.โยธกา ตั้งตระกูล', notes: 'กำหนดส่งในตารางเรียน: 2 – 30 ธ.ค. 2569 (อย่าส่งวันสุดท้าย 30 ธ.ค. เผื่อแก้ไข)', evidence: '' },
+            { id: 'T-009', phaseId: 'P1', scope: 'seminar', isCurrent: true, category: 'docs', priority: 'high', status: 'todo', owner: 'อัคเดช', due: '2026-12-30', title: 'สร้างรหัสแบบข้อเสนอโครงงาน (สัปดาห์ที่ 8)', notes: 'นำรหัสที่ได้มากรอกอัปเดตในเว็บนี้และบนหัวเอกสารชุดต่อไป', evidence: '' },
+
+            // Phase 2 (Current Hardware Prototype)
+            { id: 'T-010', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'doing', owner: 'ไกรศักดิ์', due: '2026-12-10', title: 'รวบรวมและเช็กสภาพอุปกรณ์ทดลองต้นแบบ (Prototype Kit)', notes: 'ESP32 x2, จอ ESP32 TFT LVGL, LDR x2 + ตัวต้านทานแบ่งแรงดัน, Servo ทดลอง (ข้อ 9.4) / Relay + Linear Actuator 12V, INA219/INA226, เซนเซอร์อุณหภูมิ', evidence: '' },
+            { id: 'T-011', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'urgent', status: 'doing', owner: 'ไกรศักดิ์', due: '2026-12-18', title: 'ต่อวงจรชุดทดลองบอร์ด 1 (Tracking Control): ESP32 + LDR + Servo/Actuator', notes: 'แยกแหล่งจ่ายไฟมอเตอร์ออกจากสายสัญญาณ ESP32 และใส่ไดโอด/ออปโตป้องกันไฟกระชาก', evidence: '' },
+            { id: 'T-012', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'firmware', priority: 'urgent', status: 'todo', owner: 'อัคเดช', due: '2026-12-22', title: 'เขียน Firmware ควบคุมการหมุนตามแสงด้วย ESP32 + LDR', notes: 'ตั้งค่า Threshold ความต่างแสง + Hysteresis กันมอเตอร์ขยับถี่เกินไป และเขียนโหมดตรวจจับกลางคืนเพื่อหมุนกลับจุดเริ่มต้น', evidence: '' },
+            { id: 'T-013', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'firmware', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2026-12-27', title: 'ต่อวงจร & เขียน Firmware บอร์ด 2: อ่านค่า V, I, P (2 แผง) + อุณหภูมิ + แสดงผล LVGL', notes: 'ตั้ง Address I2C ของ INA219/INA226 ให้ต่างกัน (เช่น 0x40 และ 0x41) เพื่ออ่านทั้ง Fixed-Tilt และ Tracker พร้อมกัน', evidence: '' },
+            { id: 'T-014', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'high', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-01-03', title: 'ทดสอบความเสถียรสถาปัตยกรรมแยกส่วน (Decoupled System Stress Test)', notes: 'สั่งขับมอเตอร์ซ้ำๆ พร้อมส่งข้อมูล Wi-Fi เพื่อพิสูจน์ว่าบอร์ดวัดค่าไม่รีเซ็ตและ Wi-Fi ไม่ค้างจาก Back-EMF', evidence: '' },
+            { id: 'T-015', phaseId: 'P2', scope: 'seminar', isCurrent: true, category: 'hardware', priority: 'high', status: 'todo', owner: 'ไกรศักดิ์', due: '2027-01-05', title: 'Calibrate เซนเซอร์เทียบมัลติมิเตอร์ & ถ่ายวิดีโอสาธิตอุปกรณ์ทดลอง', notes: 'บันทึก Error % ของ V, I และเตรียมคลิปสั้น 1 นาทีสำหรับเปิดโชว์วันซ้อมและวันสอบ Proposal', evidence: '' },
+
+            // Phase 3 (Proposal Defense)
+            { id: 'T-016', phaseId: 'P3', scope: 'seminar', isCurrent: false, category: 'exam', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2027-01-06', title: 'ทำสไลด์ Proposal Presentation (รวมภาพวงจร เดโมอุปกรณ์ และแผน ML)', notes: 'เน้นจุดเด่น: ทำไมต้องแยก ESP32 2 ตัว + ทำไมใช้ Linear Actuator + แนวทางเทรน Random Forest', evidence: '' },
+            { id: 'T-017', phaseId: 'P3', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'high', status: 'todo', owner: 'อัคเดช', due: '2027-01-12', title: 'จัดทำและส่งเอกสาร ECP-P03 ให้ อ.ดร.โยธกา', notes: 'กำหนดส่ง: 6 – 13 ม.ค. 2570', evidence: '' },
+            { id: 'T-018', phaseId: 'P3', scope: 'seminar', isCurrent: false, category: 'exam', priority: 'urgent', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-01-13', title: 'นัดหมายและซ้อมนำเสนอข้อเสนอโครงงานกับ อ.ที่ปรึกษา (10 คะแนน)', notes: 'นศ. ต้องนัดอาจารย์ที่ปรึกษาด้วยตนเองภายในช่วง 6 – 13 ม.ค. 2570', evidence: '' },
+            { id: 'T-019', phaseId: 'P3', scope: 'seminar', isCurrent: false, category: 'exam', priority: 'high', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-01-19', title: 'ปรับแก้สไลด์ ตอบข้อซักถามจำลอง และเช็กความพร้อมอุปกรณ์ทดลอง', notes: 'ซ้อมจับเวลาพูด 10-15 นาที แบ่งพาร์ตพูดให้ครบ 3 คน', evidence: '' },
+            { id: 'T-020', phaseId: 'P3', scope: 'seminar', isCurrent: false, category: 'exam', priority: 'urgent', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-02-03', title: 'สอบข้อเสนอโครงงาน Proposal Defense (60 คะแนน)', notes: 'ช่วงสอบ 20 ม.ค. – 3 ก.พ. 2570 บันทึกทุกคำแนะนำจากกรรมการสอบ', evidence: '' },
+            { id: 'T-021', phaseId: 'P3', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'medium', status: 'todo', owner: 'ธีรุตน์', due: '2027-02-03', title: 'แจ้งเปลี่ยนชื่อโครงงาน (ถ้ากรรมการแนะนำ) & ทำเอกสาร ECP-P04', notes: 'ต้องแจ้งอาจารย์ผู้ประสานงานรายวิชาภายใน 20 ม.ค. – 3 ก.พ. 2570', evidence: '' },
+
+            // Phase 4 (Chapters 1-3)
+            { id: 'T-022', phaseId: 'P4', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2027-02-12', title: 'ร่างเล่มโครงงาน บทที่ 1 บทนำ (มาตรฐาน มทร.อีสาน 2566)', notes: 'TH SarabunPSK 16pt, กระจายแบบไทย, ขอบซ้าย 3.81 ซม., ห้ามขึ้นต้นด้วย "ในปัจจุบัน"', evidence: '' },
+            { id: 'T-023', phaseId: 'P4', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'high', status: 'todo', owner: 'อัคเดช', due: '2027-02-17', title: 'ร่างเล่มโครงงาน บทที่ 2 ทฤษฎีและงานวิจัยที่เกี่ยวข้อง', notes: '1 หัวข้อต่อ 1 เทคโนโลยี + งานวิจัยเปรียบเทียบ + บรรณานุกรม APA 7th', evidence: '' },
+            { id: 'T-024', phaseId: 'P4', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'high', status: 'todo', owner: 'ไกรศักดิ์', due: '2027-02-20', title: 'ร่างเล่มโครงงาน บทที่ 3 วิธีดำเนินงาน (โครงสร้าง วงจร Flowchart แผน ML)', notes: 'แนบแบบโครงสร้างเชิงกล ผังวงจร ESP32 Decoupled และขั้นตอนเก็บข้อมูล/ประเมิน ML', evidence: '' },
+            { id: 'T-025', phaseId: 'P4', scope: 'seminar', isCurrent: false, category: 'docs', priority: 'urgent', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-02-28', title: 'ตรวจทานกับ อ.ที่ปรึกษา และส่งเล่มบทที่ 1–3 ภายใน 28 ก.พ. 2570', notes: 'ช่วงสอบปลายภาค 20-21 และ 23-28 ก.พ. 70 — ควรส่งให้อาจารย์ตรวจก่อนกลางเดือน ก.พ.', evidence: '' },
+
+            // Phase 5 (Senior Project: Full Rig & Power)
+            { id: 'T-026', phaseId: 'P5', scope: 'senior', isCurrent: false, category: 'hardware', priority: 'high', status: 'todo', owner: 'ไกรศักดิ์', due: '2027-03-20', title: 'จัดซื้อชุดอุปกรณ์จริงที่เหลือตามงบ ECP-P01 (รวม 5,400 บ.)', notes: 'แผง 20W x2, Linear Actuator 12V, เหล็กกัลวาไนซ์, UCP204, Solar Charger, แบต 12V, Inverter 220V, ตู้กันน้ำ', evidence: '' },
+            { id: 'T-027', phaseId: 'P5', scope: 'senior', isCurrent: false, category: 'hardware', priority: 'high', status: 'todo', owner: 'ไกรศักดิ์', due: '2027-04-15', title: 'สร้างโครงสร้างเหล็กกล่องกัลวาไนซ์ (Fixed-Tilt + แกนหมุน UCP204)', notes: 'ตั้งมุมเอียงแผง Fixed-Tilt ให้เหมาะกับละติจูด จ.ขอนแก่น (~16° องศาหันทิศใต้)', evidence: '' },
+            { id: 'T-028', phaseId: 'P5', scope: 'senior', isCurrent: false, category: 'hardware', priority: 'high', status: 'todo', owner: 'ไกรศักดิ์', due: '2027-05-05', title: 'ติดตั้ง Linear Actuator 12V + ขายึด + สวิตช์ตัดระยะ (Limit Switch)', notes: 'ทดสอบการรับแรงลม (Self-Locking) และองศาการกวาดตะวันออก-ตะวันตกตลอดวัน', evidence: '' },
+            { id: 'T-029', phaseId: 'P5', scope: 'senior', isCurrent: false, category: 'hardware', priority: 'high', status: 'todo', owner: 'อัคเดช', due: '2027-05-25', title: 'ประกอบตู้ควบคุมกันน้ำ: Charge Controller + แบตเตอรี่ + Inverter 220V AC', notes: 'ติดตั้งเบรกเกอร์ DC/AC และขั้วต่อ MC4 ให้ปลอดภัยตามมาตรฐานงานไฟฟ้า', evidence: '' },
+            { id: 'T-030', phaseId: 'P5', scope: 'senior', isCurrent: false, category: 'hardware', priority: 'high', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-06-15', title: 'ทดสอบระบบจริงกับโหลด AC (ไม่เกิน 200W) และความทนทานกลางแจ้ง', notes: 'ตรวจอุณหภูมิภายในตู้ควบคุมและการจ่ายโหลดต่อเนื่อง', evidence: '' },
+
+            // Phase 6 (Senior Project: Cloud, Web & Random Forest ML)
+            { id: 'T-031', phaseId: 'P6', scope: 'senior', isCurrent: false, category: 'webml', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2027-07-10', title: 'พัฒนา Cloud Database & Telemetry API สำหรับบันทึกค่าจาก ESP32', notes: 'เก็บ V, I, P (Fixed vs Tracker), Temp, LDR, Status, Timestamp แบบ Time-series', evidence: '' },
+            { id: 'T-032', phaseId: 'P6', scope: 'senior', isCurrent: false, category: 'firmware', priority: 'medium', status: 'todo', owner: 'อัคเดช', due: '2027-07-20', title: 'พัฒนา UI หน้าจอ TFT LVGL เวอร์ชันสมบูรณ์บน ESP32', notes: 'แสดงกราฟ/ตัวเลขเทียบ 2 แผง สถานะ Wi-Fi และ Alert แจ้งเตือนข้อผิดพลาด', evidence: '' },
+            { id: 'T-033', phaseId: 'P6', scope: 'senior', isCurrent: false, category: 'hardware', priority: 'urgent', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-08-20', title: 'เก็บข้อมูลภาคสนามกลางแจ้ง มทร.อีสาน (08:00–17:00 น.) อย่างน้อย 15–30 วัน', notes: 'เก็บให้ครบสภาพอากาศ (แดดจัด/ครึ้ม/ฝน) เพื่อเปรียบเทียบ Energy Yield และสร้าง Dataset เทรน ML', evidence: '' },
+            { id: 'T-034', phaseId: 'P6', scope: 'senior', isCurrent: false, category: 'webml', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2027-09-05', title: 'ทำ Data Preprocessing และฝึกสอนโมเดล Random Forest Regression', notes: 'จัดการ Outlier/Missing values, แบ่ง Train/Test (หรือ Time-series Split) เพื่อพยากรณ์กำลังไฟฟ้า', evidence: '' },
+            { id: 'T-035', phaseId: 'P6', scope: 'senior', isCurrent: false, category: 'webml', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2027-09-15', title: 'ประเมินประสิทธิภาพโมเดล ML (RMSE, MAE, R²) และสร้าง Prediction Service', notes: 'เปรียบเทียบค่าพยากรณ์กับค่าที่ผลิตได้จริงในวันทดสอบ', evidence: '' },
+            { id: 'T-036', phaseId: 'P6', scope: 'senior', isCurrent: false, category: 'webml', priority: 'high', status: 'todo', owner: 'อัคเดช', due: '2027-09-30', title: 'พัฒนา Web Dashboard แสดงผล Real-time, เปรียบเทียบ Wh/% และพยากรณ์ ML', notes: 'ใช้งานผ่าน Wi-Fi ได้ทั้งมือถือและคอมพิวเตอร์ พร้อมปุ่ม Export CSV รายงาน', evidence: '' },
+
+            // Phase 7 (Senior Project: Final Evaluation & Thesis)
+            { id: 'T-037', phaseId: 'P7', scope: 'senior', isCurrent: false, category: 'webml', priority: 'high', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-10-25', title: 'สรุปผลเปรียบเทียบ Energy Yield (%) ระหว่าง Fixed-Tilt กับ Solar Tracker', notes: 'วิเคราะห์เชิงตัวเลขรายวัน/รายช่วงเวลา และสรุปผลประหยัดพลังงาน', evidence: '' },
+            { id: 'T-038', phaseId: 'P7', scope: 'senior', isCurrent: false, category: 'exam', priority: 'high', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2027-11-15', title: 'สอบก้าวหน้าโปรเจค (Progress Presentation) และปรับแก้ตามคำแนะนำ', notes: 'นำข้อมูลกราฟจริงและเดโม Web Dashboard ให้กรรมการดู', evidence: '' },
+            { id: 'T-039', phaseId: 'P7', scope: 'senior', isCurrent: false, category: 'docs', priority: 'high', status: 'todo', owner: 'ไกรศักดิ์', due: '2027-12-10', title: 'เขียนบทที่ 4 ผลการดำเนินงาน (ภาพระบบจริง ตารางเปรียบเทียบ ผล ML)', notes: 'ใช้ตัวเลขจริงจากการทดสอบภาคสนามทั้งหมด ห้ามประมาณค่า', evidence: '' },
+            { id: 'T-040', phaseId: 'P7', scope: 'senior', isCurrent: false, category: 'docs', priority: 'high', status: 'todo', owner: 'ธีรุตน์', due: '2027-12-25', title: 'เขียนบทที่ 5 สรุปผลและข้อเสนอแนะ + ปรับปรุงบทที่ 1–3 ให้ตรงระบบจริง', notes: 'ตอบให้ครบตามวัตถุประสงค์ข้อ 4.1 – 4.4', evidence: '' },
+            { id: 'T-041', phaseId: 'P7', scope: 'senior', isCurrent: false, category: 'docs', priority: 'medium', status: 'todo', owner: 'อัคเดช', due: '2028-01-10', title: 'จัดทำบทคัดย่อ (ไทย/Eng), กิตติกรรมประกาศ, บรรณานุกรม APA 7th และภาคผนวก', notes: 'รวมคู่มือการใช้งานและ Source Code สำคัญในภาคผนวก ก-ข', evidence: '' },
+            { id: 'T-042', phaseId: 'P7', scope: 'senior', isCurrent: false, category: 'exam', priority: 'urgent', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2028-02-05', title: 'ซ้อมและสอบป้องกันปริญญานิพนธ์ (Final Defense)', notes: 'เตรียมเดโมอุปกรณ์จริง + หน้าจอ LVGL + Web Dashboard + ผลพยากรณ์ ML', evidence: '' },
+            { id: 'T-043', phaseId: 'P7', scope: 'senior', isCurrent: false, category: 'docs', priority: 'urgent', status: 'todo', owner: 'ทั้งกลุ่ม', due: '2028-02-25', title: 'แก้ไขเล่มตามมติกรรมการ เข้าเล่มแข็ง และส่งมอบโครงงานฉบับสมบูรณ์', notes: 'ตรวจสอบระยะขอบ เลขหน้าไทย/อารบิก และลายเซ็นรับรองก่อนเข้าเล่ม', evidence: '' }
+          ],
+          hardwareChecks: [
+            { id: 'HW-1', group: 'node1', text: 'ESP32 Node 1 อ่านค่า LDR ซ้าย-ขวา (ADC) เสถียร ไม่แกว่งเมื่อแสงคงที่', done: false },
+            { id: 'HW-2', group: 'node1', text: 'ตั้ง Dead-band / Threshold กันมอเตอร์สั่น (Hunting) และหน่วงเวลาสั่งหมุนเรียบร้อย', done: false },
+            { id: 'HW-3', group: 'node1', text: 'ควบคุม Servo ต้นแบบ (ข้อ 9.4) / Relay ขับ Linear Actuator 12V หมุนซ้าย-ขวา & ตัดระยะได้', done: false },
+            { id: 'HW-4', group: 'node1', text: 'ระบบคืนตำแหน่งตอนกลางคืน (Night Return) ทำงานถูกต้องตาม Flowchart', done: false },
+            { id: 'HW-5', group: 'node2', text: 'ESP32 Node 2 อ่านค่า V, I, P จาก INA219/INA226 ทั้ง 2 แผง (Fixed vs Tracker) พร้อมกันได้', done: false },
+            { id: 'HW-6', group: 'node2', text: 'อ่านค่าเซนเซอร์วัดอุณหภูมิและเทียบค่ากับเครื่องวัดอ้างอิงแล้ว', done: false },
+            { id: 'HW-7', group: 'node2', text: 'หน้าจอ TFT (LVGL) แสดงผลค่าไฟฟ้าและสถานะการทำงานชัดเจน ไม่กะพริบ/ไม่ค้าง', done: false },
+            { id: 'HW-8', group: 'node2', text: 'ทดสอบแยกส่วน (Decoupled): ขับมอเตอร์โหลดจริงแล้ว Wi-Fi & Node 2 ไม่ Reset จาก Back-EMF', done: false },
+            { id: 'HW-9', group: 'power', text: 'โครงสร้างเหล็กกัลวาไนซ์ + ตลับลูกปืน UCP204 แข็งแรง ไม่แกว่งเมื่อลมพัด', done: false },
+            { id: 'HW-10', group: 'power', text: 'Solar Charge Controller + แบต 12V + Inverter 220V AC จ่ายโหลด <= 200W ได้ปลอดภัย', done: false },
+            { id: 'HW-11', group: 'power', text: 'Cloud Database บันทึก Data Log 08:00–17:00 น. + Web Dashboard & Random Forest พยากรณ์ได้จริง', done: false }
+          ],
+          bom: [
+            { id: 'BOM-01', code: '10.1', stage: 'full', name: 'แผงโซลาร์เซลล์ขนาด 20W (ราคาประเมิน 2 แผง)', est: 700, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'ใช้เปรียบเทียบ Fixed-Tilt 1 แผง และ Solar Tracker 1 แผง' },
+            { id: 'BOM-02', code: '10.2', stage: 'proto', name: 'บอร์ด ESP32 พร้อมหน้าจอแสดงผล TFT ในตัว (รองรับ LVGL)', est: 490, actual: 0, status: 'ordered', holder: 'ธีรุตน์', note: 'Node 2: แสดงผลหน้าเครื่องและส่ง Wi-Fi' },
+            { id: 'BOM-03', code: '10.3', stage: 'full', name: 'มอเตอร์กระบอกสูบไฟฟ้า (Linear Actuator 12V) พร้อมขายึด', est: 950, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'มี Self-Locking + Limit Switch ในตัว' },
+            { id: 'BOM-04', code: '10.4', stage: 'full', name: 'โครงสร้างเหล็กกล่องกัลวาไนซ์ + ตลับลูกปืนตุ๊กตา UCP204 + น็อตยึด', est: 850, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'ประกอบโครงชุดจริงช่วงโปรเจคใหญ่' },
+            { id: 'BOM-05', code: '10.5', stage: 'proto', name: 'บอร์ด ESP32 + เซนเซอร์ LDR + รีเลย์โมดูลขับมอเตอร์', est: 320, actual: 0, status: 'received', holder: 'อัคเดช', note: 'Node 1: ใช้ทำชุดทดลองต้นแบบทันที' },
+            { id: 'BOM-06', code: '10.6', stage: 'proto', name: 'เซนเซอร์วัดแรงดัน/กระแส (INA219/INA226) + เซนเซอร์วัดอุณหภูมิ', est: 280, actual: 0, status: 'received', holder: 'ธีรุตน์', note: 'ใช้ 2 โมดูล (Fixed + Tracker) แยก Address I2C' },
+            { id: 'BOM-07', code: '10.7', stage: 'full', name: 'โซลาร์ชาร์จเจอร์ (Solar Charge Controller 10A–20A)', est: 220, actual: 0, status: 'pending', holder: 'อัคเดช', note: 'ควบคุมการชาร์จลงแบตเตอรี่ 12V' },
+            { id: 'BOM-08', code: '10.8', stage: 'full', name: 'แบตเตอรี่สำรองพลังงาน 12V (7Ah – 12Ah)', est: 550, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'สำรองไฟให้ระบบและโหลด AC' },
+            { id: 'BOM-09', code: '10.9', stage: 'full', name: 'อินเวอร์เตอร์แปลงไฟ 12V เป็น 220V AC (150W–300W)', est: 590, actual: 0, status: 'pending', holder: 'อัคเดช', note: 'จ่ายไฟโหลด AC ไม่เกิน 200W ตามขอบเขต 5.3' },
+            { id: 'BOM-10', code: '10.10', stage: 'full', name: 'ตู้ควบคุมกันน้ำ + เบรกเกอร์ DC/AC + ขั้วต่อ MC4 และสายไฟ', est: 450, actual: 0, status: 'pending', holder: 'ไกรศักดิ์', note: 'สำหรับติดตั้งภาคสนามกลางแจ้ง' },
+            { id: 'BOM-11', code: 'เสริม', stage: 'proto', name: 'ชุดทดลองต้นแบบ: Servo Motor + Breadboard + Jumper + แหล่งจ่าย 5V/12V', est: 0, actual: 0, status: 'received', holder: 'ทั้งกลุ่ม', note: 'ใช้ทำอุปกรณ์ทดลองข้อ 9.4 ก่อนประกอบโครงเหล็กจริง' }
+          ],
+          advisorLogs: {} // keyed by instructor email: { contacted: bool, note: '' }
+        };
+      }
+
+      // --- UTF-8 Safe Base64URL & Compression Helpers ---
+      function bytesToB64Url(bytes) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function b64UrlToBytes(b64) {
+        let norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+        while (norm.length % 4) norm += '=';
+        const bin = atob(norm);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function encodeSharePayload(payload) {
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+        if (typeof CompressionStream !== 'undefined') {
+          try {
+            const cs = new CompressionStream('gzip');
+            const writer = cs.writable.getWriter();
+            writer.write(jsonBytes);
+            writer.close();
+            const buf = await new Response(cs.readable).arrayBuffer();
+            return 'z:' + bytesToB64Url(new Uint8Array(buf));
+          } catch (e) { /* fallback below */ }
+        }
+        return 'u:' + bytesToB64Url(jsonBytes);
+      }
+
+      async function decodeSharePayload(encoded) {
+        if (!encoded) return null;
+        if (encoded.startsWith('z:') && typeof DecompressionStream !== 'undefined') {
+          const bytes = b64UrlToBytes(encoded.slice(2));
+          const ds = new DecompressionStream('gzip');
+          const writer = ds.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const text = await new Response(ds.readable).text();
+          return JSON.parse(text);
+        }
+        if (encoded.startsWith('u:')) {
+          const bytes = b64UrlToBytes(encoded.slice(2));
+          return JSON.parse(new TextDecoder().decode(bytes));
+        }
+        // legacy raw b64
+        const bytes = b64UrlToBytes(encoded);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      // --- App Runtime State ---
+      let state = createDefaultState();
+      let runtime = {
+        tab: 'overview',          // overview | todos | hardware | seminar
+        viewMode: 'team',         // team | advisor
+        todoLayout: 'list',       // list | kanban
+        sourceKind: 'local',      // local | snapshot | urlshare
+        sourceTimestamp: null,
+        snapshotId: null,
+        storageKey: STORAGE_KEY_BASE,
+        filters: {
+          q: '',
+          scope: 'all',           // all | current | seminar | senior
+          phaseId: 'all',
+          category: 'all',
+          owner: 'all',
+          status: 'all'
+        },
+        collapsedPhases: { P0: true },
+        auditExpanded: true,
+        modal: null,              // { type: 'task', taskId } | { type: 'share' } | { type: 'project' } | { type: 'bom' }
+        toastTimer: null
+      };
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        let el = document.getElementById('toast-el');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'toast-el';
+          el.className = 'toast';
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(runtime.toastTimer);
+        runtime.toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function saveState() {
+        state.updatedAt = new Date().toISOString();
+        if (runtime.sourceKind === 'urlshare') {
+          // Viewing someone else's URL share: keep changes in memory until user clicks Save Locally
+          return;
+        }
+        try {
+          localStorage.setItem(runtime.storageKey, JSON.stringify(state));
+        } catch (e) {
+          console.warn('localStorage save failed', e);
+        }
+      }
+
+      function parseHashParams() {
+        const raw = (window.location.hash || '').replace(/^#/, '');
+        if (!raw) return {};
+        const params = {};
+        raw.split('&').forEach(part => {
+          const eq = part.indexOf('=');
+          if (eq > -1) {
+            params[decodeURIComponent(part.slice(0, eq))] = decodeURIComponent(part.slice(eq + 1));
+          }
+        });
+        return params;
+      }
+
+      async function boot() {
+        const params = parseHashParams();
+        const embeddedEl = document.getElementById('embedded-state');
+        let embedded = null;
+        if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+          try { embedded = JSON.parse(embeddedEl.textContent); } catch (e) { embedded = null; }
+        }
+
+        if (params.share) {
+          try {
+            const loaded = await decodeSharePayload(params.share);
+            if (loaded && loaded.tasks) {
+              state = mergeWithDefaults(loaded);
+              runtime.sourceKind = 'urlshare';
+              runtime.sourceTimestamp = loaded.updatedAt || null;
+              runtime.viewMode = params.view === 'team' ? 'team' : 'advisor';
+            }
+          } catch (e) {
+            console.error('Failed to decode shared URL state:', e);
+            showToast('ไม่สามารถถอดรหัสลิงก์แชร์ได้ กำลังใช้ข้อมูลปกติ');
+          }
+        } else if (embedded && embedded.state) {
+          runtime.sourceKind = 'snapshot';
+          runtime.snapshotId = embedded.snapshotId || 'snap';
+          runtime.storageKey = STORAGE_KEY_BASE + '_snap_' + runtime.snapshotId;
+          runtime.sourceTimestamp = embedded.exportedAt || embedded.state.updatedAt;
+          runtime.viewMode = embedded.defaultView === 'team' ? 'team' : 'advisor';
+          const savedSnap = localStorage.getItem(runtime.storageKey);
+          if (savedSnap) {
+            try { state = mergeWithDefaults(JSON.parse(savedSnap)); } catch (e) { state = mergeWithDefaults(embedded.state); }
+          } else {
+            state = mergeWithDefaults(embedded.state);
+          }
+        } else {
+          if (params.view === 'advisor') runtime.viewMode = 'advisor';
+          const saved = localStorage.getItem(STORAGE_KEY_BASE);
+          if (saved) {
+            try { state = mergeWithDefaults(JSON.parse(saved)); } catch (e) { state = createDefaultState(); }
+          }
+        }
+
+        render();
+      }
+
+      function mergeWithDefaults(loaded) {
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...loaded,
+          project: { ...def.project, ...(loaded.project || {}) },
+          scores: { ...def.scores, ...(loaded.scores || {}) },
+          phases: Array.isArray(loaded.phases) && loaded.phases.length ? loaded.phases : def.phases,
+          tasks: Array.isArray(loaded.tasks) ? loaded.tasks : def.tasks,
+          ecpDocs: Array.isArray(loaded.ecpDocs) ? loaded.ecpDocs : def.ecpDocs,
+          hardwareChecks: Array.isArray(loaded.hardwareChecks) ? loaded.hardwareChecks : def.hardwareChecks,
+          bom: Array.isArray(loaded.bom) ? loaded.bom : def.bom,
+          advisorLogs: loaded.advisorLogs || {}
+        };
+      }
+
+      // --- Calculations ---
+      function getStats() {
+        const all = state.tasks;
+        const done = all.filter(t => t.status === 'done').length;
+        const seminarTasks = all.filter(t => t.scope === 'seminar');
+        const seminarDone = seminarTasks.filter(t => t.status === 'done').length;
+        const seniorTasks = all.filter(t => t.scope === 'senior');
+        const seniorDone = seniorTasks.filter(t => t.status === 'done').length;
+        const currentTasks = all.filter(t => t.isCurrent);
+        const currentDone = currentTasks.filter(t => t.status === 'done').length;
+
+        const estTotal = state.bom.reduce((s, b) => s + (Number(b.est) || 0), 0);
+        const actualTotal = state.bom.reduce((s, b) => s + (Number(b.actual) || 0), 0);
+        const bomReady = state.bom.filter(b => b.status === 'received' || b.status === 'tested').length;
+
+        const hwTotal = state.hardwareChecks.length;
+        const hwDone = state.hardwareChecks.filter(h => h.done).length;
+
+        const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+        return {
+          total: all.length,
+          done,
+          pctAll: pct(done, all.length),
+          seminarTotal: seminarTasks.length,
+          seminarDone,
+          pctSeminar: pct(seminarDone, seminarTasks.length),
+          seniorTotal: seniorTasks.length,
+          seniorDone,
+          pctSenior: pct(seniorDone, seniorTasks.length),
+          currentTotal: currentTasks.length,
+          currentDone,
+          pctCurrent: pct(currentDone, currentTasks.length),
+          estTotal,
+          actualTotal,
+          bomTotal: state.bom.length,
+          bomReady,
+          hwTotal,
+          hwDone,
+          pctHw: pct(hwDone, hwTotal)
+        };
+      }
+
+      function getCountdownInfo() {
+        const now = new Date();
+        const milestones = [
+          { label: 'ส่ง ECP-P01 & P02 + สร้างรหัสข้อเสนอ', date: new Date('2026-12-30T17:00:00+07:00') },
+          { label: 'ซ้อมนำเสนอ & ส่ง ECP-P03', date: new Date('2027-01-13T17:00:00+07:00') },
+          { label: 'สอบ Proposal Defense (60%)', date: new Date('2027-02-03T17:00:00+07:00') },
+          { label: 'ส่งเล่มโครงงานบทที่ 1–3', date: new Date('2027-02-28T17:00:00+07:00') }
+        ];
+        const next = milestones.find(m => m.date.getTime() >= now.getTime()) || milestones[milestones.length - 1];
+        const diffDays = Math.ceil((next.date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        return { next, diffDays };
+      }
+
+      function getTodayTimelinePct() {
+        // Timeline spans Nov 1, 2026 -> Feb 28, 2028 (16 months)
+        const start = new Date('2026-11-01T00:00:00+07:00').getTime();
+        const end = new Date('2028-02-29T23:59:59+07:00').getTime();
+        const now = Date.now();
+        const pct = ((now - start) / (end - start)) * 100;
+        return Math.max(0, Math.min(100, pct));
+      }
+
+      function formatDateTh(isoDate) {
+        if (!isoDate) return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const y = parseInt(parts[0], 10) + 543;
+        const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+        const d = parseInt(parts[2], 10);
+        return `${d} ${m} ${String(y).slice(-2)}`;
+      }
+
+      function formatTimestampTh(iso) {
+        if (!iso) return '-';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+        } catch (e) { return iso; }
+      }
+
+      function getFilteredTasks() {
+        const f = runtime.filters;
+        const q = (f.q || '').trim().toLowerCase();
+        return state.tasks.filter(t => {
+          if (f.scope === 'current' && !t.isCurrent) return false;
+          if (f.scope === 'seminar' && t.scope !== 'seminar') return false;
+          if (f.scope === 'senior' && t.scope !== 'senior') return false;
+          if (f.phaseId !== 'all' && t.phaseId !== f.phaseId) return false;
+          if (f.category !== 'all' && t.category !== f.category) return false;
+          if (f.owner !== 'all' && t.owner !== f.owner) return false;
+          if (f.status === 'active' && t.status === 'done') return false;
+          if (f.status !== 'all' && f.status !== 'active' && t.status !== f.status) return false;
+          if (q) {
+            const hay = `${t.id} ${t.title} ${t.notes || ''} ${t.owner}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function captureFocusSelector() {
+        const el = document.activeElement;
+        if (!el || !el.dataset || !el.dataset.action) return null;
+        return {
+          action: el.dataset.action,
+          id: el.dataset.id || null,
+          key: el.dataset.key || null,
+          selStart: typeof el.selectionStart === 'number' ? el.selectionStart : null
+        };
+      }
+
+      function restoreFocusSelector(info) {
+        if (!info) return;
+        let selector = `[data-action="${CSS.escape(info.action)}"]`;
+        if (info.id) selector += `[data-id="${CSS.escape(info.id)}"]`;
+        if (info.key) selector += `[data-key="${CSS.escape(info.key)}"]`;
+        const el = document.querySelector(selector);
+        if (el) {
+          el.focus({ preventScroll: true });
+          if (info.selStart !== null && typeof el.setSelectionRange === 'function') {
+            try { el.setSelectionRange(info.selStart, info.selStart); } catch (e) {}
+          }
+        }
+      }
+
+      // --- Render Helpers ---
+      function render() {
+        const focusInfo = captureFocusSelector();
+        document.body.className = runtime.viewMode === 'advisor' ? 'view-advisor' : 'view-team';
+        const stats = getStats();
+        const countdown = getCountdownInfo();
+        const root = document.getElementById('app');
+
+        root.innerHTML = `
+          ${renderTopbar(stats)}
+          <div class="container">
+            ${renderSourceBanner()}
+            ${renderUrgentBanner(stats, countdown)}
+            ${runtime.tab === 'overview' ? renderOverviewTab(stats) : ''}
+            ${runtime.tab === 'todos' ? renderTodosTab() : ''}
+            ${runtime.tab === 'hardware' ? renderHardwareTab(stats) : ''}
+            ${runtime.tab === 'seminar' ? renderSeminarTab() : ''}
+          </div>
+          ${renderModal()}
+        `;
+        restoreFocusSelector(focusInfo);
+      }
+
+      function renderTopbar(stats) {
+        const p = state.project;
+        return `
+          <header class="topbar">
+            <div class="topbar-inner">
+              <div class="topbar-row">
+                <div style="flex: 1; min-width: 280px;">
+                  <div class="brand-badges">
+                    <span class="pill pill-solar">☀️ Solar Tracker + Random Forest ML</span>
+                    <span class="pill pill-course">📚 ${escapeHtml(p.section)}</span>
+                    <span class="pill pill-live">📍 ปัจจุบัน: อุปกรณ์ทดลอง &amp; ECP-P01</span>
+                  </div>
+                  <h1 class="project-title">${escapeHtml(p.titleTh)}</h1>
+                  <p class="project-subtitle">${escapeHtml(p.titleEn)}</p>
+                  <div class="team-strip">
+                    ${p.members.map((m, idx) => `<span><strong>${idx + 1}.</strong> ${escapeHtml(m.name)}</span>`).join('')}
+                    <span><strong>ที่ปรึกษา:</strong> ${escapeHtml(p.advisorName)}</span>
+                    <span><strong>รหัสข้อเสนอ:</strong> ${escapeHtml(p.proposalCode)}</span>
+                  </div>
+                </div>
+
+                <div class="topbar-actions">
+                  <div class="mode-switch" title="สลับมุมมองระหว่างทีมทำงานและอาจารย์">
+                    <button class="mode-btn ${runtime.viewMode === 'team' ? 'active' : ''}" data-action="set-mode" data-mode="team">🛠️ ทีมทำงาน</button>
+                    <button class="mode-btn ${runtime.viewMode === 'advisor' ? 'active' : ''}" data-action="set-mode" data-mode="advisor">👨‍🏫 มุมมองอาจารย์/เพื่อน</button>
+                  </div>
+                  <button class="btn btn-primary" data-action="open-share">📤 แชร์ให้เพื่อน / อาจารย์</button>
+                  <button class="btn btn-ghost-dark" data-action="print-report">🖨️ พิมพ์ / PDF</button>
+                  <button class="btn btn-ghost-dark edit-only" data-action="open-project">⚙️ ตั้งค่าโครงงาน</button>
+                </div>
+              </div>
+
+              <nav class="nav-tabs" aria-label="เมนูหลัก">
+                <button class="nav-tab ${runtime.tab === 'overview' ? 'active' : ''}" data-action="set-tab" data-tab="overview">
+                  🗺️ แผนงาน &amp; ไทม์ไลน์ <span class="tab-count">${stats.pctAll}%</span>
+                </button>
+                <button class="nav-tab ${runtime.tab === 'todos' ? 'active' : ''}" data-action="set-tab" data-tab="todos">
+                  ✅ รายการ To-Do &amp; Kanban <span class="tab-count">${stats.done}/${stats.total}</span>
+                </button>
+                <button class="nav-tab ${runtime.tab === 'hardware' ? 'active' : ''}" data-action="set-tab" data-tab="hardware">
+                  🔌 อุปกรณ์ทดลอง &amp; งบประมาณ <span class="tab-count">${stats.bomReady}/${stats.bomTotal}</span>
+                </button>
+                <button class="nav-tab ${runtime.tab === 'seminar' ? 'active' : ''}" data-action="set-tab" data-tab="seminar">
+                  📄 เอกสาร ECP, คะแนน &amp; อาจารย์ <span class="tab-count">13 ท่าน</span>
+                </button>
+              </nav>
+            </div>
+          </header>
+        `;
+      }
+
+      function renderSourceBanner() {
+        const parts = [];
+        if (runtime.sourceKind === 'urlshare') {
+          parts.push(`
+            <div class="notice-bar notice-shared">
+              <div>🔗 <strong>กำลังดูข้อมูลจากลิงก์ที่แชร์มา</strong> (อัปเดตเมื่อ ${escapeHtml(formatTimestampTh(runtime.sourceTimestamp))}) — การแก้ไขชั่วคราวจะยังไม่ทับข้อมูลเครื่องนี้</div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm btn-blue" data-action="import-shared-local">💾 บันทึกชุดนี้ลงเครื่องฉัน</button>
+                <button class="btn btn-sm" data-action="exit-shared">กลับไปข้อมูลเดิมในเครื่อง</button>
+              </div>
+            </div>
+          `);
+        } else if (runtime.sourceKind === 'snapshot') {
+          parts.push(`
+            <div class="notice-bar notice-shared">
+              <div>📦 <strong>กำลังเปิดไฟล์ Snapshot สำหรับแชร์</strong> (ส่งออกเมื่อ ${escapeHtml(formatTimestampTh(runtime.sourceTimestamp))}) — เปิดดูได้ทันทีแบบออฟไลน์</div>
+              <div>
+                <button class="btn btn-sm" data-action="open-share">📤 ส่งออก / บันทึกต่อ</button>
+              </div>
+            </div>
+          `);
+        }
+
+        if (runtime.viewMode === 'advisor') {
+          parts.push(`
+            <div class="notice-bar notice-advisor">
+              <div>👨‍🏫 <strong>โหมดมุมมองอาจารย์ / เพื่อน (Read-Only View)</strong> — ซ่อนปุ่มแก้ไขเพื่อให้อ่านภาพรวมแผนงาน ความคืบหน้า และจุดปรึกษาได้ชัดเจน</div>
+              <button class="btn btn-sm" data-action="set-mode" data-mode="team">สลับไปโหมดแก้ไข (ทีม)</button>
+            </div>
+          `);
+        }
+        return parts.join('');
+      }
+
+      function renderUrgentBanner(stats, countdown) {
+        const urgentOpen = state.tasks.filter(t => t.isCurrent && t.status !== 'done').length;
+        const nowIso = new Date().toISOString().slice(0, 10);
+        const dayText = countdown.diffDays > 0
+          ? `อีก ${countdown.diffDays} วัน`
+          : (countdown.diffDays === 0 ? 'ครบกำหนดวันนี้!' : `เลยกำหนด ${Math.abs(countdown.diffDays)} วัน`);
+
+        return `
+          <div class="notice-bar notice-urgent">
+            <div>
+              ⚡ <strong>โฟกัสปัจจุบัน (${escapeHtml(formatDateTh(nowIso))}) — Seminar 2/2569:</strong>
+              กำลังทำ <strong>อุปกรณ์ทดลองต้นแบบ</strong> และปิดงาน <strong>ECP-P01 / หาที่ปรึกษา / ECP-P02</strong>
+              (ค้างอยู่ ${urgentOpen} งาน) • เดดไลน์ถัดไป: <strong>${escapeHtml(countdown.next.label)}</strong> (<span style="color:#b91c1c;">${escapeHtml(dayText)}</span>)
+            </div>
+            <button class="btn btn-sm btn-primary" data-action="jump-current-todos">ดูงานเร่งด่วนตอนนี้ →</button>
+          </div>
+        `;
+      }
+
+      function renderOverviewTab(stats) {
+        return `
+          <section class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label"><span>ความคืบหน้ารวมทั้งโปรเจค</span><span>${stats.done}/${stats.total} งาน</span></div>
+              <div class="kpi-value" style="color:var(--emerald);">${stats.pctAll}%</div>
+              <div class="progress-track"><div class="progress-fill fill-emerald" style="width:${stats.pctAll}%"></div></div>
+              <div class="kpi-meta">ครอบคลุมตั้งแต่ Seminar 2/2569 ถึง ปริญญานิพนธ์</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label"><span>ช่วง Seminar (ธ.ค. 69 – ก.พ. 70)</span><span>${stats.seminarDone}/${stats.seminarTotal} งาน</span></div>
+              <div class="kpi-value" style="color:var(--blue);">${stats.pctSeminar}%</div>
+              <div class="progress-track"><div class="progress-fill fill-blue" style="width:${stats.pctSeminar}%"></div></div>
+              <div class="kpi-meta">เป้าหมาย: สอบ Proposal &amp; ส่งบทที่ 1–3 (28 ก.พ. 70)</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label"><span>ช่วงโปรเจคใหญ่ (Senior Project)</span><span>${stats.seniorDone}/${stats.seniorTotal} งาน</span></div>
+              <div class="kpi-value" style="color:var(--violet);">${stats.pctSenior}%</div>
+              <div class="progress-track"><div class="progress-fill fill-violet" style="width:${stats.pctSenior}%"></div></div>
+              <div class="kpi-meta">โครงสร้างจริง + Cloud/ML Random Forest + เล่ม 5 บท</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label"><span>อุปกรณ์ทดลอง &amp; งบ ECP-P01</span><span>${stats.hwDone}/${stats.hwTotal} เช็ก</span></div>
+              <div class="kpi-value" style="color:var(--accent);">${stats.actualTotal.toLocaleString('th-TH')} / ${stats.estTotal.toLocaleString('th-TH')} ฿</div>
+              <div class="progress-track"><div class="progress-fill fill-amber" style="width:${stats.pctHw}%"></div></div>
+              <div class="kpi-meta">พร้อมใช้งาน ${stats.bomReady}/${stats.bomTotal} รายการ (เช็กเทคนิค ${stats.pctHw}%)</div>
+            </div>
+          </section>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">📋 สรุปสำหรับอาจารย์ที่ปรึกษา &amp; จุดนัดคุยสัปดาห์นี้</h2>
+                  <div class="card-sub">ใช้เปิดคุยกับอาจารย์ที่ปรึกษาหรือให้เพื่อนในกลุ่มอัปเดตตรงกัน</div>
+                </div>
+                <button class="btn btn-sm edit-only" data-action="open-project">แก้ไขข้อมูล</button>
+              </div>
+              <table class="data-table">
+                <tbody>
+                  <tr><th style="width:170px;">อาจารย์ที่ปรึกษา</th><td><strong>${escapeHtml(state.project.advisorName)}</strong></td></tr>
+                  <tr><th>รหัสข้อเสนอโครงงาน</th><td><code>${escapeHtml(state.project.proposalCode)}</code></td></tr>
+                  <tr><th>นัดหมายครั้งถัดไป</th><td>${escapeHtml(state.project.nextMeeting)}</td></tr>
+                  <tr><th>ประเด็นปรึกษา / สิ่งที่รอตรวจ</th><td style="white-space:pre-line;">${escapeHtml(state.project.advisorTopicNote)}</td></tr>
+                  <tr><th>ช่องทางรายวิชา</th><td>${escapeHtml(state.project.teamsInfo)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">👥 สมาชิก &amp; ภาระงานรายคน</h2>
+                  <div class="card-sub">ความคืบหน้า To-Do แบ่งตามผู้รับผิดชอบ</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                ${MEMBERS.map(name => {
+                  const list = state.tasks.filter(t => t.owner === name);
+                  const done = list.filter(t => t.status === 'done').length;
+                  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+                  return `
+                    <div style="padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-soft);">
+                      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                        <strong>${escapeHtml(name)}</strong>
+                        <span>${done}/${list.length} งาน (${pct}%)</span>
+                      </div>
+                      <div class="progress-track"><div class="progress-fill fill-blue" style="width:${pct}%"></div></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="background:#fffbeb; border-color:#fcd34d; margin-bottom:16px;">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <h2 class="card-title" style="color:#92400e;">🔍 จุดตรวจพบในร่าง ECP-P01 ที่ควรแก้ก่อนยื่นส่ง (ภายใน 30 ธ.ค. 69)</h2>
+                <div class="card-sub" style="color:#a16207;">ตรวจเทียบระหว่างไฟล์ Course Outline 2/2569 กับ ECP-P01 REV.04 เพื่อกันกรรมการสอบทัก</div>
+              </div>
+              <button class="btn btn-sm" data-action="toggle-audit">${runtime.auditExpanded ? 'ซ่อน' : 'แสดง'}</button>
+            </div>
+            ${runtime.auditExpanded ? `
+              <div class="audit-grid">
+                <div class="audit-item"><strong>1. ปี พ.ศ. ตาราง Gantt (หน้า 4):</strong> หัวตารางพิมพ์เป็น <code>2568 / 2569</code> ควรแก้เป็น <code>2569 / 2570</code> (และระบุช่วงโปรเจคใหญ่ถึง 2570–2571) ให้ตรงกับภาค 2/2569</div>
+                <div class="audit-item"><strong>2. Flowchart (หน้า 6) vs เนื้อหา:</strong> ในแผนภาพเขียน <code>"Arduino อ่านค่าเซนเซอร์ LDR"</code> แต่ข้อ 3, 5.5, 10.5, 11.3 ใช้ <code>ESP32</code> ทั้งคู่ ควรแก้ข้อความใน Flowchart ให้ตรงกัน</div>
+                <div class="audit-item"><strong>3. สเปกกำลังแผง (5.1 vs 10.1):</strong> ข้อ 5.1 เขียน "2 แผ่น กำลังไม่เกิน 20 W" ส่วนข้อ 10.1 เขียน "ขนาด 20W (2 แผง)" ควรเขียนให้ชัดว่า <code>ขนาดไม่เกิน 20W ต่อแผง จำนวน 2 แผง</code></div>
+                <div class="audit-item"><strong>4. คำผิด &amp; ช่องไฟ:</strong> ข้อ 10.6 พิมพ์ตก <code>"ซนเซอร์"</code> (แก้เป็น เซนเซอร์) และข้อ 11.2–11.3 มีคำติดกัน (<code>วันการปรับ...</code>, <code>(Back-EMF)ซึ่ง</code>)</div>
+                <div class="audit-item"><strong>5. ช่องลงนาม &amp; เอกสารคู่:</strong> ใส่วันที่หน้า 1, เซ็นชื่อผู้เสนอครบ 3 คน, และเตรียมยื่นคู่ <strong>ECP-P02</strong> ให้ อ.ดร.โยธกา ช่วง 2–30 ธ.ค. 69</div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">📊 ไทม์ไลน์ Work Plan (Gantt Roadmap: พ.ย. 2569 – ก.พ. 2571)</h2>
+                <div class="card-sub">คลิกที่แต่ละ Phase เพื่อกรองดูรายการ To-Do ของช่วงนั้นทันที (เส้นสีแดง = ตำแหน่งวันที่ปัจจุบัน)</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="badge b-current">📍 กำลังทำอยู่</span>
+                <span class="badge b-seminar">Seminar 2/2569</span>
+                <span class="badge b-senior">โปรเจคใหญ่ (Senior Project)</span>
+              </div>
+            </div>
+            ${renderGantt()}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">⚡ รายการงานเร่งด่วนช่วงนี้ (อุปกรณ์ทดลอง &amp; ECP-P01 / P02)</h2>
+                <div class="card-sub">สรุปงานระยะปัจจุบัน (Phase 1 &amp; Phase 2) เพื่อให้เพื่อนในกลุ่มและอาจารย์เช็กสถานะได้ทันทีจากหน้าแรก</div>
+              </div>
+              <button class="btn btn-sm btn-primary" data-action="jump-current-todos">จัดการในหน้า To-Do →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="edit-only" style="width:40px;">เสร็จ</th>
+                    <th>รหัส</th>
+                    <th>รายการงาน</th>
+                    <th>ผู้รับผิดชอบ</th>
+                    <th>กำหนด</th>
+                    <th>สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.tasks.filter(t => t.isCurrent).map(t => {
+                    const st = STATUS_META[t.status] || STATUS_META.todo;
+                    return `
+                      <tr style="${t.status === 'done' ? 'opacity:0.7; background:#f8fafc;' : ''}">
+                        <td class="edit-only">
+                          <input type="checkbox" ${t.status === 'done' ? 'checked' : ''} data-action="toggle-task-done" data-id="${escapeHtml(t.id)}" style="accent-color:var(--emerald); width:17px; height:17px; cursor:pointer;" />
+                        </td>
+                        <td><code>${escapeHtml(t.id)}</code></td>
+                        <td style="${t.status === 'done' ? 'text-decoration:line-through; color:var(--text-muted);' : 'font-weight:600;'}">${escapeHtml(t.title)}</td>
+                        <td>${escapeHtml(t.owner)}</td>
+                        <td style="white-space:nowrap;">${escapeHtml(formatDateTh(t.due))}</td>
+                        <td><span class="badge ${st.badge}">${escapeHtml(st.label)}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🗂️ สรุปแต่ละระยะ (Phase Breakdown)</h2>
+                <div class="card-sub">คลิกปุ่ม "ดูงานใน Phase นี้" เพื่อเข้าสู่เช็คลิสต์ทันที</div>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px;">
+              ${state.phases.map(ph => {
+                const pTasks = state.tasks.filter(t => t.phaseId === ph.id);
+                const pDone = pTasks.filter(t => t.status === 'done').length;
+                const pct = pTasks.length ? Math.round((pDone / pTasks.length) * 100) : 0;
+                return `
+                  <div style="border:1px solid ${ph.isCurrent ? '#f59e0b' : 'var(--border)'}; border-radius:12px; padding:13px 14px; background:${ph.isCurrent ? '#fffdf5' : 'var(--surface-soft)'}; display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; gap:6px; align-items:flex-start;">
+                      <span class="badge ${ph.scope === 'seminar' ? 'b-seminar' : 'b-senior'}">${ph.scope === 'seminar' ? 'Seminar' : 'โปรเจคใหญ่'}</span>
+                      ${ph.isCurrent ? '<span class="badge b-current">📍 กำลังทำ</span>' : ''}
+                    </div>
+                    <div style="font-weight:700; font-size:14px;">${escapeHtml(ph.title)}</div>
+                    <div style="font-size:12px; color:var(--text-muted);">🗓️ ${escapeHtml(ph.dateLabel)}</div>
+                    <div style="font-size:12.5px; color:var(--text-secondary); flex:1;">${escapeHtml(ph.desc)}</div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                        <span>ความคืบหน้า</span>
+                        <strong>${pDone}/${pTasks.length} (${pct}%)</strong>
+                      </div>
+                      <div class="progress-track"><div class="progress-fill ${ph.scope === 'seminar' ? 'fill-blue' : 'fill-violet'}" style="width:${pct}%"></div></div>
+                    </div>
+                    <button class="btn btn-sm" data-action="jump-phase" data-phase="${escapeHtml(ph.id)}">ดู To-Do ในระยะนี้ →</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGantt() {
+        const months = [
+          'พ.ย.69', 'ธ.ค.69', 'ม.ค.70', 'ก.พ.70',
+          'มี.ค.70', 'เม.ย.70', 'พ.ค.70', 'มิ.ย.70',
+          'ก.ค.70', 'ส.ค.70', 'ก.ย.70', 'ต.ค.70',
+          'พ.ย.70', 'ธ.ค.70', 'ม.ค.71', 'ก.พ.71'
+        ];
+        const todayPct = getTodayTimelinePct();
+
+        return `
+          <div class="gantt-wrap">
+            <table class="gantt-table">
+              <thead>
+                <tr>
+                  <th>ระยะงาน (Phase)</th>
+                  ${months.map((m, i) => `<th style="${i <= 3 ? 'background:#eff6ff; color:#1e40af;' : ''}">${m}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${state.phases.map((ph, idx) => {
+                  const pTasks = state.tasks.filter(t => t.phaseId === ph.id);
+                  const pDone = pTasks.filter(t => t.status === 'done').length;
+                  const pct = pTasks.length ? Math.round((pDone / pTasks.length) * 100) : 0;
+                  const leftPct = (ph.startMonthIdx / 16) * 100;
+                  const widthPct = Math.max(4.5, (ph.spanMonths / 16) * 100);
+                  return `
+                    <tr>
+                      <td class="gantt-phase-cell" data-action="jump-phase" data-phase="${escapeHtml(ph.id)}">
+                        <div style="font-weight:700; font-size:12.5px; display:flex; align-items:center; gap:6px;">
+                          ${ph.isCurrent ? '📍' : ''} ${escapeHtml(ph.title)}
+                        </div>
+                        <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(ph.dateLabel)} • ${pDone}/${pTasks.length} งาน</div>
+                      </td>
+                      <td colspan="16" class="gantt-track-cell">
+                        <div class="gantt-today-line" style="left:${todayPct}%;"></div>
+                        ${idx === 0 ? `<div class="gantt-today-tag" style="left:${todayPct}%;">วันนี้</div>` : ''}
+                        <div class="gantt-bar" data-action="jump-phase" data-phase="${escapeHtml(ph.id)}"
+                             style="left:${leftPct}%; width:${widthPct}%; background:${ph.color};"
+                             title="${escapeHtml(ph.title)} (${pct}%)">
+                          <div class="gantt-bar-progress" style="width:${pct}%;"></div>
+                          <span style="position:relative; z-index:2;">${pct}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderTodosTab() {
+        const f = runtime.filters;
+        const filtered = getFilteredTasks();
+
+        return `
+          <div class="filter-bar">
+            <input class="input" style="min-width:210px; flex:1;" type="text" placeholder="🔍 ค้นหางาน (เช่น P01, ESP32, ML, บทที่ 3)..." value="${escapeHtml(f.q)}" data-filter="q" />
+            <select class="select" data-filter="scope">
+              <option value="all" ${f.scope === 'all' ? 'selected' : ''}>ทุกช่วงงาน</option>
+              <option value="current" ${f.scope === 'current' ? 'selected' : ''}>📍 เร่งด่วนตอนนี้ (ธ.ค. 69)</option>
+              <option value="seminar" ${f.scope === 'seminar' ? 'selected' : ''}>ช่วง Seminar (2/2569)</option>
+              <option value="senior" ${f.scope === 'senior' ? 'selected' : ''}>ช่วงโปรเจคใหญ่ (Senior)</option>
+            </select>
+            <select class="select" data-filter="phaseId">
+              <option value="all" ${f.phaseId === 'all' ? 'selected' : ''}>ทุก Phase</option>
+              ${state.phases.map(ph => `<option value="${escapeHtml(ph.id)}" ${f.phaseId === ph.id ? 'selected' : ''}>${escapeHtml(ph.id)}: ${escapeHtml(ph.title.replace(/^Phase \d+:\s*/, ''))}</option>`).join('')}
+            </select>
+            <select class="select" data-filter="category">
+              <option value="all" ${f.category === 'all' ? 'selected' : ''}>ทุกหมวดหมู่</option>
+              ${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}" ${f.category === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+            </select>
+            <select class="select" data-filter="owner">
+              <option value="all" ${f.owner === 'all' ? 'selected' : ''}>ทุกคน</option>
+              ${MEMBERS.map(m => `<option value="${escapeHtml(m)}" ${f.owner === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+            </select>
+            <select class="select" data-filter="status">
+              <option value="all" ${f.status === 'all' ? 'selected' : ''}>ทุกสถานะ</option>
+              <option value="active" ${f.status === 'active' ? 'selected' : ''}>ยังไม่เสร็จ</option>
+              <option value="todo" ${f.status === 'todo' ? 'selected' : ''}>รอทำ</option>
+              <option value="doing" ${f.status === 'doing' ? 'selected' : ''}>กำลังทำ</option>
+              <option value="review" ${f.status === 'review' ? 'selected' : ''}>รอตรวจ/อาจารย์</option>
+              <option value="done" ${f.status === 'done' ? 'selected' : ''}>เสร็จแล้ว</option>
+            </select>
+            <div style="display:flex; gap:6px; margin-left:auto;">
+              <button class="btn btn-sm ${runtime.todoLayout === 'list' ? 'btn-blue' : ''}" data-action="set-todo-layout" data-layout="list">📋 รายการ</button>
+              <button class="btn btn-sm ${runtime.todoLayout === 'kanban' ? 'btn-blue' : ''}" data-action="set-todo-layout" data-layout="kanban">🗂️ Kanban</button>
+              <button class="btn btn-sm btn-primary edit-only" data-action="open-new-task">+ เพิ่มงาน</button>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12.5px; color:var(--text-muted);">
+            <span>แสดง <strong>${filtered.length}</strong> จากทั้งหมด ${state.tasks.length} รายการ</span>
+            ${(f.q || f.scope !== 'all' || f.phaseId !== 'all' || f.category !== 'all' || f.owner !== 'all' || f.status !== 'all')
+              ? `<button class="btn btn-sm" data-action="reset-filters">ล้างตัวกรอง</button>` : ''}
+          </div>
+
+          ${runtime.todoLayout === 'kanban' ? renderKanban(filtered) : renderGroupedTodoList(filtered)}
+        `;
+      }
+
+      function renderGroupedTodoList(filtered) {
+        if (!filtered.length) {
+          return `<div class="card" style="text-align:center; padding:36px; color:var(--text-muted);">ไม่พบรายการที่ตรงกับตัวกรอง</div>`;
+        }
+        return state.phases.map(ph => {
+          const items = filtered.filter(t => t.phaseId === ph.id);
+          if (!items.length) return '';
+          const done = items.filter(t => t.status === 'done').length;
+          const pct = Math.round((done / items.length) * 100);
+          const collapsed = !!runtime.collapsedPhases[ph.id];
+
+          return `
+            <div class="phase-card ${ph.isCurrent ? 'is-current' : ''} ${collapsed ? 'collapsed' : ''}">
+              <div class="phase-head" data-action="toggle-phase" data-phase="${escapeHtml(ph.id)}">
+                <div class="phase-title-group">
+                  <div class="phase-title">
+                    <span>${collapsed ? '▶' : '▼'}</span>
+                    <span>${escapeHtml(ph.title)}</span>
+                    <span class="badge ${ph.scope === 'seminar' ? 'b-seminar' : 'b-senior'}">${ph.scope === 'seminar' ? 'Seminar' : 'โปรเจคใหญ่'}</span>
+                    ${ph.isCurrent ? '<span class="badge b-current">📍 กำลังทำอยู่</span>' : ''}
+                  </div>
+                  <div class="phase-desc">🗓️ ${escapeHtml(ph.dateLabel)} — ${escapeHtml(ph.desc)}</div>
+                </div>
+                <div class="phase-stats">
+                  <span style="font-size:12.5px; font-weight:700;">${done}/${items.length} (${pct}%)</span>
+                  <div class="progress-track" style="width:95px;"><div class="progress-fill ${ph.scope === 'seminar' ? 'fill-blue' : 'fill-violet'}" style="width:${pct}%"></div></div>
+                </div>
+              </div>
+              <div class="phase-body">
+                ${items.map(t => renderTodoRow(t)).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTodoRow(t) {
+        const st = STATUS_META[t.status] || STATUS_META.todo;
+        const pr = PRIO_META[t.priority] || PRIO_META.medium;
+        const cat = CATEGORIES[t.category] || CATEGORIES.docs;
+
+        return `
+          <div class="todo-row ${t.status === 'done' ? 'is-done' : ''}">
+            <input type="checkbox" class="todo-check" ${t.status === 'done' ? 'checked' : ''}
+                   ${runtime.viewMode === 'advisor' ? 'disabled' : ''}
+                   data-action="toggle-task-done" data-id="${escapeHtml(t.id)}" />
+            <div class="todo-main">
+              <div class="todo-title-line">
+                <span class="todo-id">${escapeHtml(t.id)}</span>
+                <span class="todo-title-text">${escapeHtml(t.title)}</span>
+                <span class="badge ${st.badge}">${escapeHtml(st.label)}</span>
+                <span class="badge ${pr.badge}">${escapeHtml(pr.label)}</span>
+              </div>
+              ${t.notes ? `<div class="todo-notes">${escapeHtml(t.notes)}</div>` : ''}
+              <div class="todo-meta">
+                <span class="badge" style="background:${cat.color}18; color:${cat.color}; border-color:${cat.color}44;">${escapeHtml(cat.label)}</span>
+                <span>👤 <strong>${escapeHtml(t.owner)}</strong></span>
+                <span>📅 กำหนด: <strong>${escapeHtml(formatDateTh(t.due))}</strong></span>
+                ${t.evidence ? `<a href="${escapeHtml(t.evidence)}" target="_blank" rel="noopener noreferrer">🔗 เปิดหลักฐาน/ไฟล์</a>` : ''}
+              </div>
+            </div>
+            <div class="todo-controls edit-only">
+              <select class="inline-select" data-action="change-task-status" data-id="${escapeHtml(t.id)}" title="เปลี่ยนสถานะ">
+                ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${t.status === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+              </select>
+              <select class="inline-select" data-action="change-task-owner" data-id="${escapeHtml(t.id)}" title="ผู้รับผิดชอบ">
+                ${MEMBERS.map(m => `<option value="${escapeHtml(m)}" ${t.owner === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+              </select>
+              <button class="btn btn-sm" data-action="open-edit-task" data-id="${escapeHtml(t.id)}">✏️ แก้ไข</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderKanban(filtered) {
+        const cols = ['todo', 'doing', 'review', 'done'];
+        return `
+          <div class="kanban-grid">
+            ${cols.map(col => {
+              const items = filtered.filter(t => t.status === col);
+              const meta = STATUS_META[col];
+              return `
+                <div class="kanban-col">
+                  <div class="kanban-col-head">
+                    <span>${escapeHtml(meta.label)}</span>
+                    <span class="badge ${meta.badge}">${items.length}</span>
+                  </div>
+                  ${items.length ? items.map(t => {
+                    const pr = PRIO_META[t.priority] || PRIO_META.medium;
+                    return `
+                      <div class="kanban-card">
+                        <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+                          <span class="todo-id">${escapeHtml(t.id)}</span>
+                          <span class="badge ${pr.badge}">${escapeHtml(pr.label)}</span>
+                        </div>
+                        <div style="font-weight:700; font-size:13px; ${t.status === 'done' ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(t.title)}</div>
+                        <div style="font-size:11.5px; color:var(--text-muted);">👤 ${escapeHtml(t.owner)} • 📅 ${escapeHtml(formatDateTh(t.due))}</div>
+                        <div class="edit-only" style="display:flex; gap:6px; justify-content:space-between; margin-top:2px;">
+                          <select class="inline-select" style="flex:1;" data-action="change-task-status" data-id="${escapeHtml(t.id)}">
+                            ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${t.status === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                          </select>
+                          <button class="btn btn-sm" data-action="open-edit-task" data-id="${escapeHtml(t.id)}">✏️</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('') : `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:20px 8px;">ไม่มีงานในคอลัมน์นี้</div>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderHardwareTab(stats) {
+        const groups = [
+          { key: 'node1', title: '1) บอร์ดควบคุมการหมุน (Tracking Node)', sub: 'ESP32 + LDR ซ้าย/ขวา + Servo (ต้นแบบ) / Relay + Linear Actuator 12V', badge: 'b-current' },
+          { key: 'node2', title: '2) บอร์ดตรวจวัด & แสดงผล (IoT Node)', sub: 'ESP32 TFT LVGL + INA219/INA226 (2 แผง) + Temp Sensor + Wi-Fi', badge: 'b-seminar' },
+          { key: 'power', title: '3) ระบบไฟฟ้าจริง & Cloud / ML', sub: 'โครงเหล็ก UCP204 + Charge Controller + แบต 12V + Inverter 220V + Random Forest', badge: 'b-senior' }
+        ];
+
+        return `
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🔌 เช็คลิสต์อุปกรณ์ทดลอง &amp; สถาปัตยกรรมแยกส่วน (Decoupled System)</h2>
+                <div class="card-sub">ตรวจเช็กความพร้อมตั้งแต่ชุดทดลองต้นแบบ (ข้อ 9.4–9.5) จนถึงระบบจริงภาคสนาม — ผ่านแล้ว ${stats.hwDone}/${stats.hwTotal} รายการ (${stats.pctHw}%)</div>
+              </div>
+              <div style="width:160px;">
+                <div class="progress-track"><div class="progress-fill fill-amber" style="width:${stats.pctHw}%"></div></div>
+              </div>
+            </div>
+
+            <div class="arch-grid">
+              ${groups.map(g => {
+                const items = state.hardwareChecks.filter(h => h.group === g.key);
+                const done = items.filter(h => h.done).length;
+                return `
+                  <div class="arch-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                      <span class="badge ${g.badge}">${done}/${items.length}</span>
+                    </div>
+                    <div style="font-weight:700; font-size:14px;">${escapeHtml(g.title)}</div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">${escapeHtml(g.sub)}</div>
+                    <div>
+                      ${items.map(h => `
+                        <label class="check-item" style="cursor:${runtime.viewMode === 'advisor' ? 'default' : 'pointer'};">
+                          <input type="checkbox" ${h.done ? 'checked' : ''} ${runtime.viewMode === 'advisor' ? 'disabled' : ''}
+                                 data-action="toggle-hw" data-id="${escapeHtml(h.id)}" style="margin-top:3px; accent-color:var(--emerald);" />
+                          <span style="${h.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(h.text)}</span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">💰 ตารางงบประมาณ &amp; สถานะการจัดหาอุปกรณ์ (อ้างอิง ECP-P01 ข้อ 10)</h2>
+                <div class="card-sub">งบประเมินใน ECP-P01 รวม <strong>${stats.estTotal.toLocaleString('th-TH')} บาท</strong> | จ่ายจริงแล้ว <strong>${stats.actualTotal.toLocaleString('th-TH')} บาท</strong> | คงเหลือตามงบ <strong>${(stats.estTotal - stats.actualTotal).toLocaleString('th-TH')} บาท</strong></div>
+              </div>
+              <button class="btn btn-sm btn-primary edit-only" data-action="open-add-bom">+ เพิ่มรายการอุปกรณ์</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ข้อ</th>
+                    <th>ระยะ</th>
+                    <th>รายการอุปกรณ์</th>
+                    <th>งบประเมิน (฿)</th>
+                    <th>จ่ายจริง (฿)</th>
+                    <th>สถานะจัดหา</th>
+                    <th>ผู้ถือของ / ซื้อ</th>
+                    <th>หมายเหตุ</th>
+                    <th class="edit-only">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.bom.map(b => `
+                    <tr>
+                      <td><code>${escapeHtml(b.code)}</code></td>
+                      <td><span class="badge ${b.stage === 'proto' ? 'b-current' : 'b-senior'}">${b.stage === 'proto' ? 'ชุดทดลอง' : 'ระบบจริง'}</span></td>
+                      <td><strong>${escapeHtml(b.name)}</strong></td>
+                      <td style="font-family:var(--font-mono);">${Number(b.est || 0).toLocaleString('th-TH')}</td>
+                      <td>
+                        ${runtime.viewMode === 'advisor'
+                          ? `<span style="font-family:var(--font-mono);">${Number(b.actual || 0).toLocaleString('th-TH')}</span>`
+                          : `<input class="input" type="number" min="0" style="width:88px; padding:4px 6px; font-family:var(--font-mono);" value="${Number(b.actual || 0)}" data-action="bom-actual" data-id="${escapeHtml(b.id)}" />`
+                        }
+                      </td>
+                      <td>
+                        ${runtime.viewMode === 'advisor'
+                          ? `<span class="badge ${b.status === 'tested' ? 'b-done' : b.status === 'received' ? 'b-doing' : 'b-todo'}">${escapeHtml(BOM_STATUS[b.status] || b.status)}</span>`
+                          : `<select class="inline-select" data-action="bom-status" data-id="${escapeHtml(b.id)}">
+                              ${Object.entries(BOM_STATUS).map(([k, v]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('')}
+                            </select>`
+                        }
+                      </td>
+                      <td>
+                        ${runtime.viewMode === 'advisor'
+                          ? escapeHtml(b.holder)
+                          : `<select class="inline-select" data-action="bom-holder" data-id="${escapeHtml(b.id)}">
+                              ${MEMBERS.map(m => `<option value="${escapeHtml(m)}" ${b.holder === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+                            </select>`
+                        }
+                      </td>
+                      <td style="font-size:12px; color:var(--text-secondary); min-width:160px;">${escapeHtml(b.note)}</td>
+                      <td class="edit-only">
+                        ${b.id.startsWith('BOM-C') ? `<button class="btn btn-sm btn-danger" data-action="delete-bom" data-id="${escapeHtml(b.id)}">ลบ</button>` : '-'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSeminarTab() {
+        const sc = state.scores;
+        const totalScore = (Number(sc.w3) || 0) + (Number(sc.w4) || 0) + (Number(sc.rehearsal) || 0) + (Number(sc.proposal) || 0);
+        const grade = totalScore >= 80 ? 'A' : totalScore >= 75 ? 'B+' : totalScore >= 70 ? 'B' : totalScore >= 65 ? 'C+' : totalScore >= 60 ? 'C' : totalScore >= 55 ? 'D+' : totalScore >= 50 ? 'D' : 'F';
+        const hasAnyScore = sc.w3 !== null || sc.w4 !== null || sc.rehearsal !== null || sc.proposal !== null;
+
+        return `
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">📄 ตารางส่งเอกสารสำคัญ (Seminar &amp; ปริญญานิพนธ์)</h2>
+                  <div class="card-sub">อ้างอิงตาม Course Outline 31-407-101-401 (v.03 updated Dec 2, 2026)</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>เอกสาร</th>
+                      <th>กำหนดส่ง</th>
+                      <th>ผู้รับ / ส่งที่</th>
+                      <th>สถานะ</th>
+                      <th>หมายเหตุ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.ecpDocs.map(doc => `
+                      <tr>
+                        <td><strong>${escapeHtml(doc.code)}</strong><div style="font-size:12px; color:var(--text-muted);">${escapeHtml(doc.title)}</div></td>
+                        <td style="white-space:nowrap;">${escapeHtml(doc.window)}</td>
+                        <td style="font-size:12px;">${escapeHtml(doc.submitTo)}</td>
+                        <td>
+                          ${runtime.viewMode === 'advisor'
+                            ? `<span class="badge ${(STATUS_META[doc.status] || STATUS_META.todo).badge}">${escapeHtml((STATUS_META[doc.status] || STATUS_META.todo).label)}</span>`
+                            : `<select class="inline-select" data-action="doc-status" data-id="${escapeHtml(doc.id)}">
+                                ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${doc.status === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                              </select>`
+                          }
+                        </td>
+                        <td style="font-size:12px; color:var(--text-secondary);">${escapeHtml(doc.note)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🎯 เกณฑ์คะแนน Seminar (100%)</h2>
+                  <div class="card-sub">เก็บคะแนน 40% + สอบ Proposal Defense 60% (A = 80+)</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                ${[
+                  { key: 'w3', label: '1.1 ใบงาน (สัปดาห์ที่ 3–4)', max: 20 },
+                  { key: 'w4', label: '1.2 ใบงาน (สัปดาห์ที่ 4–5)', max: 10 },
+                  { key: 'rehearsal', label: '1.3 ซ้อมนำเสนอกับ อ.ที่ปรึกษา (6–13 ม.ค. 70)', max: 10 },
+                  { key: 'proposal', label: '2. สอบข้อเสนอโครงงาน Proposal Defense (20 ม.ค.–3 ก.พ. 70)', max: 60 }
+                ].map(item => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-soft);">
+                    <div>
+                      <div style="font-weight:600; font-size:13px;">${escapeHtml(item.label)}</div>
+                      <div style="font-size:11.5px; color:var(--text-muted);">เต็ม ${item.max} คะแนน</div>
+                    </div>
+                    ${runtime.viewMode === 'advisor'
+                      ? `<strong>${sc[item.key] == null ? '-' : sc[item.key]} / ${item.max}</strong>`
+                      : `<input class="input" type="number" min="0" max="${item.max}" step="0.5" placeholder="-" style="width:76px; text-align:right; font-family:var(--font-mono);" value="${sc[item.key] == null ? '' : sc[item.key]}" data-action="score-input" data-key="${item.key}" />`
+                    }
+                  </div>
+                `).join('')}
+                <div style="padding:12px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <div style="font-weight:700; color:#1e40af;">คะแนนรวมที่กรอกไว้</div>
+                    <div style="font-size:12px; color:#3b82f6;">เกรด: A(80+), B+(75-79), B(70-74), C+(65-69), C(60-64)</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:22px; font-weight:800; color:#1e3a8a; font-family:var(--font-mono);">${hasAnyScore ? totalScore : '-'} / 100</div>
+                    <div style="font-size:12px; font-weight:700; color:#1d4ed8;">${hasAnyScore ? `คาดการณ์เกรด: ${grade}` : 'ยังไม่กรอกคะแนน'}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">👨‍🏫 ทำเนียบอาจารย์สาขาวิศวกรรมคอมพิวเตอร์ (13 ท่าน)</h2>
+                <div class="card-sub">กติกา: ที่ปรึกษา 1 คน รับโครงงานได้ไม่เกิน 2 กลุ่ม (อย่างน้อย 1 กลุ่ม) • ห้องพักอาจารย์: อาคาร 3 ชั้น 3 ห้อง 331L</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ชื่อ-สกุลอาจารย์</th>
+                    <th>ชื่อใน MS Teams</th>
+                    <th>ช่องทางติดต่อ</th>
+                    <th>บทบาท / บันทึกการติดต่อ</th>
+                    <th class="edit-only">เลือกที่ปรึกษา</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${INSTRUCTORS.map(inst => {
+                    const isAdvisor = state.project.advisorName === inst.name;
+                    const log = state.advisorLogs[inst.teams] || {};
+                    return `
+                      <tr style="${isAdvisor ? 'background:#ecfdf5;' : ''}">
+                        <td>
+                          <strong>${escapeHtml(inst.name)}</strong>
+                          ${isAdvisor ? '<span class="badge b-done" style="margin-left:6px;">⭐ ที่ปรึกษาของเรา</span>' : ''}
+                          ${inst.role ? `<div style="font-size:11.5px; color:#2563eb;">${escapeHtml(inst.role)}</div>` : ''}
+                        </td>
+                        <td><code>${escapeHtml(inst.teams)}</code></td>
+                        <td>
+                          <span style="font-size:12px; color:var(--text-secondary);">MS Teams (ซ่อนอีเมลเพื่อความเป็นส่วนตัว)</span>
+                          <button class="btn btn-sm" style="margin-left:4px;" data-action="copy-text" data-text="${escapeHtml(inst.teams)}">คัดลอกชื่อ Teams</button>
+                        </td>
+                        <td>
+                          ${runtime.viewMode === 'advisor'
+                            ? escapeHtml(log.note || '-')
+                            : `<input class="input" type="text" placeholder="บันทึกการทักนัด / สถานะโควตา..." style="width:100%; min-width:190px; padding:4px 8px;" value="${escapeHtml(log.note || '')}" data-action="advisor-note" data-key="${escapeHtml(inst.teams)}" />`
+                          }
+                        </td>
+                        <td class="edit-only">
+                          <button class="btn btn-sm ${isAdvisor ? 'btn-blue' : ''}" data-action="pick-advisor" data-name="${escapeHtml(inst.name)}">
+                            ${isAdvisor ? 'เลือกอยู่แล้ว' : 'ตั้งเป็นที่ปรึกษา'}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- Modals ---
+      function renderModal() {
+        if (!runtime.modal) return '';
+        const m = runtime.modal;
+
+        if (m.type === 'task') {
+          const isNew = !m.taskId;
+          const t = isNew ? {
+            id: nextTaskId(),
+            phaseId: 'P1',
+            scope: 'seminar',
+            isCurrent: true,
+            category: 'hardware',
+            priority: 'high',
+            status: 'todo',
+            owner: 'ทั้งกลุ่ม',
+            due: '2026-12-15',
+            title: '',
+            notes: '',
+            evidence: ''
+          } : state.tasks.find(x => x.id === m.taskId);
+          if (!t) return '';
+
+          return `
+            <div class="modal-backdrop" data-action="close-modal-backdrop">
+              <div class="modal-box">
+                <div class="modal-head">
+                  <strong>${isNew ? '➕ เพิ่มงาน To-Do ใหม่' : `✏️ แก้ไขงาน ${escapeHtml(t.id)}`}</strong>
+                  <button class="btn btn-sm" data-action="close-modal">✕ ปิด</button>
+                </div>
+                <form id="task-form" class="modal-body">
+                  <input type="hidden" name="isNew" value="${isNew ? '1' : '0'}" />
+                  <input type="hidden" name="id" value="${escapeHtml(t.id)}" />
+                  <div class="field">
+                    <label>ชื่องาน (To-Do Title)</label>
+                    <input class="input" name="title" required value="${escapeHtml(t.title)}" placeholder="เช่น ทดสอบแรงบิด Linear Actuator กับโครงเหล็ก" />
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>ระยะงาน (Phase)</label>
+                      <select class="select" name="phaseId">
+                        ${state.phases.map(ph => `<option value="${escapeHtml(ph.id)}" ${t.phaseId === ph.id ? 'selected' : ''}>${escapeHtml(ph.title)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>หมวดหมู่</label>
+                      <select class="select" name="category">
+                        ${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}" ${t.category === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>สถานะ</label>
+                      <select class="select" name="status">
+                        ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${t.status === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>ความสำคัญ</label>
+                      <select class="select" name="priority">
+                        ${Object.entries(PRIO_META).map(([k, v]) => `<option value="${k}" ${t.priority === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>ผู้รับผิดชอบ</label>
+                      <select class="select" name="owner">
+                        ${MEMBERS.map(mem => `<option value="${escapeHtml(mem)}" ${t.owner === mem ? 'selected' : ''}>${escapeHtml(mem)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>กำหนดส่ง (ค.ศ.)</label>
+                      <input class="input" type="date" name="due" value="${escapeHtml(t.due)}" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label><input type="checkbox" name="isCurrent" ${t.isCurrent ? 'checked' : ''} /> ปักหมุดเป็นงานเร่งด่วนตอนนี้ (Current Focus)</label>
+                  </div>
+                  <div class="field">
+                    <label>รายละเอียด / Checklist ย่อย / หมายเหตุ</label>
+                    <textarea class="textarea" name="notes" rows="4" placeholder="รายละเอียดเพิ่มเติมหรือเงื่อนไขการตรวจรับ...">${escapeHtml(t.notes || '')}</textarea>
+                  </div>
+                  <div class="field">
+                    <label>ลิงก์หลักฐาน / Google Drive / GitHub / รูปถ่าย (ถ้ามี)</label>
+                    <input class="input" name="evidence" value="${escapeHtml(t.evidence || '')}" placeholder="https://..." />
+                  </div>
+                </form>
+                <div class="modal-foot">
+                  ${!isNew ? `<button class="btn btn-danger" style="margin-right:auto;" data-action="delete-task" data-id="${escapeHtml(t.id)}">🗑️ ลบงานนี้</button>` : ''}
+                  <button class="btn" data-action="close-modal">ยกเลิก</button>
+                  <button class="btn btn-primary" data-action="save-task-form">💾 บันทึก</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (m.type === 'project') {
+          const p = state.project;
+          return `
+            <div class="modal-backdrop" data-action="close-modal-backdrop">
+              <div class="modal-box">
+                <div class="modal-head">
+                  <strong>⚙️ ตั้งค่าข้อมูลโครงงาน &amp; อาจารย์ที่ปรึกษา</strong>
+                  <button class="btn btn-sm" data-action="close-modal">✕ ปิด</button>
+                </div>
+                <form id="project-form" class="modal-body">
+                  <div class="field">
+                    <label>ชื่อโครงงาน (ภาษาไทย)</label>
+                    <input class="input" name="titleTh" value="${escapeHtml(p.titleTh)}" />
+                  </div>
+                  <div class="field">
+                    <label>ชื่อโครงงาน (ภาษาอังกฤษ)</label>
+                    <input class="input" name="titleEn" value="${escapeHtml(p.titleEn)}" />
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>อาจารย์ที่ปรึกษา</label>
+                      <input class="input" name="advisorName" list="instructor-list" value="${escapeHtml(p.advisorName)}" />
+                      <datalist id="instructor-list">
+                        ${INSTRUCTORS.map(i => `<option value="${escapeHtml(i.name)}"></option>`).join('')}
+                      </datalist>
+                    </div>
+                    <div class="field">
+                      <label>รหัสแบบข้อเสนอโครงงาน</label>
+                      <input class="input" name="proposalCode" value="${escapeHtml(p.proposalCode)}" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>กำหนดนัดพบอาจารย์ครั้งถัดไป</label>
+                    <input class="input" name="nextMeeting" value="${escapeHtml(p.nextMeeting)}" />
+                  </div>
+                  <div class="field">
+                    <label>ประเด็นที่ต้องการปรึกษา / รายการที่รออาจารย์ตรวจ</label>
+                    <textarea class="textarea" name="advisorTopicNote" rows="4">${escapeHtml(p.advisorTopicNote)}</textarea>
+                  </div>
+                </form>
+                <div class="modal-foot">
+                  <button class="btn btn-danger" style="margin-right:auto;" data-action="reset-all-data">🔄 รีเซ็ตข้อมูลกลับค่าเริ่มต้น</button>
+                  <button class="btn" data-action="close-modal">ยกเลิก</button>
+                  <button class="btn btn-primary" data-action="save-project-form">💾 บันทึก</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (m.type === 'bom') {
+          return `
+            <div class="modal-backdrop" data-action="close-modal-backdrop">
+              <div class="modal-box">
+                <div class="modal-head">
+                  <strong>➕ เพิ่มรายการอุปกรณ์ / งบประมาณ</strong>
+                  <button class="btn btn-sm" data-action="close-modal">✕ ปิด</button>
+                </div>
+                <form id="bom-form" class="modal-body">
+                  <div class="field">
+                    <label>ชื่ออุปกรณ์ / วัสดุ</label>
+                    <input class="input" name="name" required placeholder="เช่น เซนเซอร์แสง BH1750 / สายซิลิโคน" />
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>ระยะการใช้งาน</label>
+                      <select class="select" name="stage">
+                        <option value="proto">ชุดทดลอง (Prototype)</option>
+                        <option value="full">ระบบจริง (Full Rig)</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>งบประเมิน (บาท)</label>
+                      <input class="input" type="number" name="est" value="0" min="0" />
+                    </div>
+                    <div class="field">
+                      <label>จ่ายจริง (บาท)</label>
+                      <input class="input" type="number" name="actual" value="0" min="0" />
+                    </div>
+                    <div class="field">
+                      <label>ผู้ถือของ / ผู้จัดหา</label>
+                      <select class="select" name="holder">
+                        ${MEMBERS.map(mem => `<option value="${escapeHtml(mem)}">${escapeHtml(mem)}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>หมายเหตุ</label>
+                    <input class="input" name="note" placeholder="สเปกหรือร้านที่สั่งซื้อ" />
+                  </div>
+                </form>
+                <div class="modal-foot">
+                  <button class="btn" data-action="close-modal">ยกเลิก</button>
+                  <button class="btn btn-primary" data-action="save-bom-form">💾 เพิ่มรายการ</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (m.type === 'share') {
+          const isFileProtocol = window.location.protocol === 'file:';
+          return `
+            <div class="modal-backdrop" data-action="close-modal-backdrop">
+              <div class="modal-box">
+                <div class="modal-head">
+                  <strong>📤 แชร์ Work Plan ให้เพื่อนหรืออาจารย์ดู</strong>
+                  <button class="btn btn-sm" data-action="close-modal">✕ ปิด</button>
+                </div>
+                <div class="modal-body">
+                  ${isFileProtocol ? `
+                    <div class="notice-bar notice-urgent" style="margin:0;">
+                      <div>💡 ตอนนี้คุณเปิดไฟล์จากเครื่อง (<code>file://</code>) หากต้องการ <strong>โยนเข้า LINE / MS Teams ให้อาจารย์หรือเพื่อนเปิดดูทันที</strong> แนะนำใช้วิธีที่ <strong>1) บันทึกเป็นไฟล์ HTML พร้อมข้อมูลล่าสุด</strong> (เปิดได้เลยไม่ง้อเว็บโฮสต์!) หรืออัปไฟล์ <code>index.html</code> ขึ้น GitHub Pages / Netlify Drop แล้วใช้วิธีที่ 2</div>
+                    </div>
+                  ` : ''}
+
+                  <div class="share-card">
+                    <h4>1) บันทึกเป็นไฟล์ HTML พร้อมข้อมูลล่าสุด (แนะนำสำหรับส่งทางแชท)</h4>
+                    <p>สร้างไฟล์ <code>.html</code> เดียวที่ฝังเช็คลิสต์ ความคืบหน้า และหมายเหตุล่าสุดไว้ข้างใน เพื่อนหรืออาจารย์ดับเบิลคลิกเปิดดูบนคอมหรือมือถือได้ทันที</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                      <button class="btn btn-primary" data-action="download-snapshot" data-view="advisor">📥 โหลดไฟล์สำหรับส่งให้อาจารย์ (โหมดอ่านอย่างเดียว)</button>
+                      <button class="btn" data-action="download-snapshot" data-view="team">📥 โหลดไฟล์สำหรับส่งให้เพื่อน (โหมดแก้ไขต่อได้)</button>
+                    </div>
+                  </div>
+
+                  <div class="share-card">
+                    <h4>2) คัดลอกลิงก์แชร์อัปเดตล่าสุด (URL Hash Link)</h4>
+                    <p>เหมาะเมื่อเปิดเว็บนี้ผ่านลิงก์ออนไลน์ (เช่น GitHub Pages / Netlify / Vercel) โดยข้อมูลทั้งหมดจะแนบไปกับลิงก์โดยไม่ต้องมีฐานข้อมูล</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                      <button class="btn btn-blue" data-action="copy-share-link" data-view="advisor">🔗 คัดลอกลิงก์ (มุมมองอาจารย์)</button>
+                      <button class="btn" data-action="copy-share-link" data-view="team">🔗 คัดลอกลิงก์ (ให้เพื่อนทำต่อ)</button>
+                    </div>
+                  </div>
+
+                  <div class="share-card">
+                    <h4>3) ซิงก์ข้อมูลกลุ่มด้วยไฟล์ JSON &amp; พิมพ์รายงาน PDF</h4>
+                    <p>ส่งไฟล์ <code>.json</code> เพื่อรวมงานกับเพื่อนในทีม หรือกดพิมพ์เพื่อบันทึกเป็น PDF แนบส่งอาจารย์ที่ปรึกษา</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                      <button class="btn" data-action="export-json">⬇️ Export JSON</button>
+                      <label class="btn" style="cursor:pointer;">
+                        ⬆️ Import JSON
+                        <input type="file" accept="application/json,.json" style="display:none;" data-action="import-json" />
+                      </label>
+                      <button class="btn" data-action="print-report">🖨️ พิมพ์ / บันทึก PDF</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <button class="btn" data-action="close-modal">ปิดหน้าต่าง</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        return '';
+      }
+
+      function nextTaskId() {
+        let maxNum = 43;
+        state.tasks.forEach(t => {
+          const m = /^T-(\d+)$/.exec(t.id);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        });
+        return 'T-' + String(maxNum + 1).padStart(3, '0');
+      }
+
+      // --- Export / Snapshot / Share Handlers ---
+      function downloadSnapshotHtml(defaultView) {
+        const snapshotPayload = {
+          snapshotId: Date.now().toString(36),
+          exportedAt: new Date().toISOString(),
+          defaultView: defaultView || 'advisor',
+          state: state
+        };
+        const safeJson = JSON.stringify(snapshotPayload).replace(/</g, '\\u003c');
+        const styleEl = document.getElementById('app-style');
+        const scriptEl = document.getElementById('app-script');
+        const titleText = document.title;
+
+        const html = [
+          '<!DOCTYPE html>',
+          '<html lang="th">',
+          '<head>',
+          '  <meta charset="UTF-8" />',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+          '  <title>' + escapeHtml(titleText) + '</title>',
+          '  <style id="app-style">' + (styleEl ? styleEl.textContent : '') + '</style>',
+          '</head>',
+          '<body class="view-' + (defaultView === 'team' ? 'team' : 'advisor') + '">',
+          '  <div id="app"></div>',
+          '  <script id="embedded-state" type="application/json">' + safeJson + '</scr' + 'ipt>',
+          '  <script id="app-script">' + (scriptEl ? scriptEl.textContent : '') + '</scr' + 'ipt>',
+          '</body>',
+          '</html>'
+        ].join('\n');
+
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `ECP_Solar_WorkPlan_${defaultView}_${stamp}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('บันทึกไฟล์ HTML สำหรับแชร์เรียบร้อยแล้ว');
+      }
+
+      async function copyShareLink(view) {
+        try {
+          const encoded = await encodeSharePayload(state);
+          const base = window.location.href.split('#')[0];
+          const link = `${base}#share=${encodeURIComponent(encoded)}&view=${view}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(link);
+            showToast('คัดลอกลิงก์แชร์ล่าสุดลงคลิปบอร์ดแล้ว');
+          } else {
+            window.prompt('คัดลอกลิงก์ด้านล่าง:', link);
+          }
+        } catch (e) {
+          console.error(e);
+          showToast('ไม่สามารถสร้างลิงก์แชร์ได้');
+        }
+      }
+
+      function exportJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ECP_Solar_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกไฟล์ JSON เรียบร้อย');
+      }
+
+      // --- Event Delegation ---
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === 'set-tab') {
+          runtime.tab = target.dataset.tab;
+          render();
+        } else if (action === 'set-mode') {
+          runtime.viewMode = target.dataset.mode;
+          render();
+        } else if (action === 'set-todo-layout') {
+          runtime.todoLayout = target.dataset.layout;
+          render();
+        } else if (action === 'toggle-audit') {
+          runtime.auditExpanded = !runtime.auditExpanded;
+          render();
+        } else if (action === 'toggle-phase') {
+          const pid = target.dataset.phase;
+          runtime.collapsedPhases[pid] = !runtime.collapsedPhases[pid];
+          render();
+        } else if (action === 'jump-phase') {
+          runtime.tab = 'todos';
+          runtime.filters.phaseId = target.dataset.phase;
+          runtime.filters.scope = 'all';
+          runtime.collapsedPhases[target.dataset.phase] = false;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'jump-current-todos') {
+          runtime.tab = 'todos';
+          runtime.filters.scope = 'current';
+          runtime.filters.phaseId = 'all';
+          runtime.filters.status = 'active';
+          render();
+        } else if (action === 'reset-filters') {
+          runtime.filters = { q: '', scope: 'all', phaseId: 'all', category: 'all', owner: 'all', status: 'all' };
+          render();
+        } else if (action === 'open-share') {
+          runtime.modal = { type: 'share' };
+          render();
+        } else if (action === 'open-project') {
+          runtime.modal = { type: 'project' };
+          render();
+        } else if (action === 'open-new-task') {
+          runtime.modal = { type: 'task', taskId: null };
+          render();
+        } else if (action === 'open-edit-task') {
+          runtime.modal = { type: 'task', taskId: target.dataset.id };
+          render();
+        } else if (action === 'open-add-bom') {
+          runtime.modal = { type: 'bom' };
+          render();
+        } else if (action === 'close-modal') {
+          runtime.modal = null;
+          render();
+        } else if (action === 'close-modal-backdrop') {
+          if (e.target === target) {
+            runtime.modal = null;
+            render();
+          }
+        } else if (action === 'save-task-form') {
+          const form = document.getElementById('task-form');
+          if (!form || !form.reportValidity()) return;
+          const fd = new FormData(form);
+          const phaseObj = state.phases.find(p => p.id === fd.get('phaseId'));
+          const item = {
+            id: fd.get('id'),
+            phaseId: fd.get('phaseId'),
+            scope: phaseObj ? phaseObj.scope : 'seminar',
+            isCurrent: fd.get('isCurrent') === 'on',
+            category: fd.get('category'),
+            priority: fd.get('priority'),
+            status: fd.get('status'),
+            owner: fd.get('owner'),
+            due: fd.get('due'),
+            title: String(fd.get('title') || '').trim(),
+            notes: String(fd.get('notes') || '').trim(),
+            evidence: String(fd.get('evidence') || '').trim()
+          };
+          if (fd.get('isNew') === '1') {
+            state.tasks.push(item);
+            showToast('เพิ่มงานใหม่แล้ว');
+          } else {
+            const idx = state.tasks.findIndex(x => x.id === item.id);
+            if (idx > -1) state.tasks[idx] = item;
+            showToast('อัปเดตงานเรียบร้อย');
+          }
+          runtime.modal = null;
+          saveState();
+          render();
+        } else if (action === 'delete-task') {
+          const id = target.dataset.id;
+          if (!window.confirm(`ยืนยันลบรายการ ${id} ?`)) return;
+          state.tasks = state.tasks.filter(t => t.id !== id);
+          runtime.modal = null;
+          saveState();
+          render();
+          showToast('ลบรายการแล้ว');
+        } else if (action === 'save-project-form') {
+          const form = document.getElementById('project-form');
+          if (!form) return;
+          const fd = new FormData(form);
+          state.project.titleTh = String(fd.get('titleTh') || '').trim() || state.project.titleTh;
+          state.project.titleEn = String(fd.get('titleEn') || '').trim() || state.project.titleEn;
+          state.project.advisorName = String(fd.get('advisorName') || '').trim() || state.project.advisorName;
+          state.project.proposalCode = String(fd.get('proposalCode') || '').trim() || state.project.proposalCode;
+          state.project.nextMeeting = String(fd.get('nextMeeting') || '').trim();
+          state.project.advisorTopicNote = String(fd.get('advisorTopicNote') || '').trim();
+          runtime.modal = null;
+          saveState();
+          render();
+          showToast('บันทึกข้อมูลโครงงานแล้ว');
+        } else if (action === 'save-bom-form') {
+          const form = document.getElementById('bom-form');
+          if (!form || !form.reportValidity()) return;
+          const fd = new FormData(form);
+          state.bom.push({
+            id: 'BOM-C' + Date.now().toString(36),
+            code: 'เพิ่มเติม',
+            stage: fd.get('stage'),
+            name: String(fd.get('name') || '').trim(),
+            est: Number(fd.get('est') || 0),
+            actual: Number(fd.get('actual') || 0),
+            status: 'pending',
+            holder: fd.get('holder'),
+            note: String(fd.get('note') || '').trim()
+          });
+          runtime.modal = null;
+          saveState();
+          render();
+          showToast('เพิ่มรายการอุปกรณ์แล้ว');
+        } else if (action === 'delete-bom') {
+          state.bom = state.bom.filter(b => b.id !== target.dataset.id);
+          saveState();
+          render();
+        } else if (action === 'pick-advisor') {
+          state.project.advisorName = target.dataset.name;
+          saveState();
+          render();
+          showToast(`ตั้ง ${target.dataset.name} เป็นอาจารย์ที่ปรึกษาแล้ว`);
+        } else if (action === 'copy-text') {
+          const text = target.dataset.text;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(`คัดลอก ${text} แล้ว`));
+          }
+        } else if (action === 'download-snapshot') {
+          downloadSnapshotHtml(target.dataset.view);
+        } else if (action === 'copy-share-link') {
+          copyShareLink(target.dataset.view);
+        } else if (action === 'export-json') {
+          exportJson();
+        } else if (action === 'print-report') {
+          window.print();
+        } else if (action === 'import-shared-local') {
+          runtime.sourceKind = 'local';
+          runtime.storageKey = STORAGE_KEY_BASE;
+          saveState();
+          try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (err) { window.location.hash = ''; }
+          render();
+          showToast('บันทึกข้อมูลชุดนี้ลงเครื่องเรียบร้อย');
+        } else if (action === 'exit-shared') {
+          try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (err) { window.location.hash = ''; }
+          window.location.reload();
+        } else if (action === 'reset-all-data') {
+          if (!window.confirm('ต้องการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
+          state = createDefaultState();
+          localStorage.removeItem(runtime.storageKey);
+          runtime.modal = null;
+          render();
+          showToast('รีเซ็ตข้อมูลกลับค่าเริ่มต้นแล้ว');
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const el = e.target;
+
+        if (el.dataset.filter) {
+          runtime.filters[el.dataset.filter] = el.value;
+          render();
+          return;
+        }
+
+        const action = el.dataset.action;
+        if (!action) return;
+
+        if (action === 'toggle-task-done') {
+          const t = state.tasks.find(x => x.id === el.dataset.id);
+          if (t) {
+            t.status = el.checked ? 'done' : 'todo';
+            saveState();
+            render();
+          }
+        } else if (action === 'change-task-status') {
+          const t = state.tasks.find(x => x.id === el.dataset.id);
+          if (t) {
+            t.status = el.value;
+            saveState();
+            render();
+          }
+        } else if (action === 'change-task-owner') {
+          const t = state.tasks.find(x => x.id === el.dataset.id);
+          if (t) {
+            t.owner = el.value;
+            saveState();
+            render();
+          }
+        } else if (action === 'toggle-hw') {
+          const h = state.hardwareChecks.find(x => x.id === el.dataset.id);
+          if (h) {
+            h.done = el.checked;
+            saveState();
+            render();
+          }
+        } else if (action === 'bom-status') {
+          const b = state.bom.find(x => x.id === el.dataset.id);
+          if (b) { b.status = el.value; saveState(); render(); }
+        } else if (action === 'bom-holder') {
+          const b = state.bom.find(x => x.id === el.dataset.id);
+          if (b) { b.holder = el.value; saveState(); render(); }
+        } else if (action === 'bom-actual') {
+          const b = state.bom.find(x => x.id === el.dataset.id);
+          if (b) { b.actual = Math.max(0, Number(el.value || 0)); saveState(); render(); }
+        } else if (action === 'doc-status') {
+          const d = state.ecpDocs.find(x => x.id === el.dataset.id);
+          if (d) { d.status = el.value; saveState(); render(); }
+        } else if (action === 'score-input') {
+          const v = el.value === '' ? null : Number(el.value);
+          state.scores[el.dataset.key] = v;
+          saveState();
+          render();
+        } else if (action === 'advisor-note') {
+          const key = el.dataset.key || el.dataset.email;
+          if (key) {
+            state.advisorLogs[key] = state.advisorLogs[key] || {};
+            state.advisorLogs[key].note = el.value;
+            saveState();
+          }
+        } else if (action === 'import-json' && el.files && el.files[0]) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              state = mergeWithDefaults(parsed);
+              runtime.modal = null;
+              saveState();
+              render();
+              showToast('นำเข้าข้อมูล JSON สำเร็จ');
+            } catch (err) {
+              showToast('ไฟล์ JSON ไม่ถูกต้อง');
+            }
+          };
+          reader.readAsText(el.files[0]);
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (el.dataset.filter === 'q') {
+          const pos = el.selectionStart;
+          runtime.filters.q = el.value;
+          render();
+          const newInput = document.querySelector('[data-filter="q"]');
+          if (newInput) {
+            newInput.focus();
+            try { newInput.setSelectionRange(pos, pos); } catch (err) {}
+          }
+        }
+      });
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
