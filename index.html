@@ -953,7 +953,7 @@
       const STORAGE_KEY_CLOUD = 'ecp_solar_cloud_v1';
       const STORAGE_KEY_ACTOR = 'ecp_solar_actor_v1';
       const DEFAULT_CLOUD_CONFIG = {
-        dbUrl: '',
+        dbUrl: 'https://ecp-solar-workplan-default-rtdb.asia-southeast1.firebasedatabase.app',
         roomId: 'ecp-solar-2569'
       };
       const ACTOR_PRESETS = ['ธีรุตน์', 'ไกรศักดิ์', 'อัคเดช', 'อาจารย์ที่ปรึกษา'];
@@ -1584,7 +1584,10 @@
           return;
         }
         const base = window.location.href.split('#')[0];
-        const link = `${base}#db=${encodeURIComponent(runtime.cloud.dbUrl)}&room=${encodeURIComponent(runtime.cloud.roomId)}&view=${view}`;
+        const isDefaultCloud = runtime.cloud.dbUrl === DEFAULT_CLOUD_CONFIG.dbUrl && runtime.cloud.roomId === DEFAULT_CLOUD_CONFIG.roomId;
+        const link = isDefaultCloud
+          ? (view === 'advisor' ? `${base}#view=advisor` : base)
+          : `${base}#db=${encodeURIComponent(runtime.cloud.dbUrl)}&room=${encodeURIComponent(runtime.cloud.roomId)}&view=${view}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(link);
           showToast('คัดลอกลิงก์ชวนเชื่อมต่อ Real-time Sync แล้ว');
